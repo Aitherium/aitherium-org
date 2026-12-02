@@ -65,22 +65,23 @@
           replacing something you would have to trust with something you can check. The foundation's
           own fleet runs on exactly this code.</p>
           <div class="items">
+            <div class="item"><h4>awzeal-core · the kernel</h4><p>4.4 MB bare-metal C/CUDA inference
+            core (zero PyTorch, zero llama.cpp): 1.58-bit Hadamarized TurboQuant KV, zero-barrier Split-K
+            FlashDecoding, 1-launch CUDA Graphs, Q8_0 ViT, and 11.14 µs on-GPU MRL-64 KV scoring.</p><a class="more" href="https://github.com/Aitherium/awzeal-core" rel="noopener">source ↗</a></div>
             <div class="item"><h4>awnix · the OS</h4><p>Bootable, immutable, atomic rollback, no
             passwords, zero open ports. A fresh cloud box became a self-registered AI runner in 969
             seconds.</p><a class="more" href="https://aitherium.github.io/awnix/" rel="noopener">docs ↗</a></div>
             <div class="item"><h4>awdk · the runtime</h4><p>Three lines of code, any backend, zero
             lock-in. Five concepts: agent, backend, effort routing, memory, fleet. Drives your GPU,
             a CPU-only brain, or a cloud key with the same code.</p><a class="more" href="https://aitherium.github.io/awdk/" rel="noopener">docs ↗</a></div>
-            <div class="item"><h4>awnode · the body</h4><p>A local gateway that exposes your hardware
-            to agents through a secure tunnel. Cloud agents possess the machine; your data never
-            leaves it.</p><a class="more" href="https://aitherium.github.io/awnode/" rel="noopener">docs ↗</a></div>
-            <div class="item"><h4>The trust plane</h4><p>Who is this caller, what may they do, what
-            did they actually do: kept as three bricks on purpose, because one component that answers
-            all three can quietly answer all three wrongly. Every gate fails closed.</p><a class="more" href="index.html#stack">the table ↗</a></div>
+            <div class="item"><h4>The 3-plane boundary</h4><p>Plane 1 (inference + Ed25519 mmap ontology
+            slabs), Plane 2 (isolated UID/socket trust kernel), and Plane 3 (externalized audit &amp;
+            watchdogs): kept strictly separate so every gate fails closed.</p><a class="more" href="index.html#stack">the table ↗</a></div>
           </div>
-          <p class="small" style="margin-top:18px">Licences: Apache-2.0 and MIT across most bricks;
-          the platform core and awdk under BSL 1.1 with a dated conversion to Apache-2.0. The full
-          map is on the <a href="transparency.html#licences">record</a>.</p>
+          <p class="small" style="margin-top:18px">Licences: GNU GPLv3 on awzeal-core (with commercial
+          dual-licensing); Apache-2.0 and MIT across most bricks; the platform core and awdk under
+          BSL 1.1 with a dated conversion to Apache-2.0. The full map is on the
+          <a href="transparency.html#licences">record</a>.</p>
         </div>
       </article>
 
@@ -94,14 +95,15 @@
           any device contributes what it has, is credited for it, and consumes frontier-scale
           inference in return, without trusting any other participant.</p>
           <div class="items">
-            <div class="item"><h4>Bonsai · in the browser</h4><p>Four sizes from 236 MB to 3.6 GB,
-            running on the visitor's own GPU through WebGPU. No install, no account, no terminal. The
-            page is the runtime.</p><a class="more" href="https://aitherium.com/" rel="noopener">try it ↗</a></div>
-            <div class="item"><h4>Bonsai · on CPU, offline</h4><p>One command pulls a ~300 MB image
-            and serves it locally. The floor for "an agent on literally anything."</p><a class="more" href="get-involved.html#run">run it ↗</a></div>
+            <div class="item"><h4>awzeal-core · DGX Spark &amp; 5090</h4><p>20.42 tok/s at 256K
+            context in 8.54 GiB zero-copy unified RAM on GB10 (1.80× llama.cpp, 9.56 GiB lighter),
+            and 53× faster 27B vision on RTX 5090 freeing 11.5–14 GiB VRAM.</p><a class="more" href="https://github.com/Aitherium/awzeal-core" rel="noopener">verify ↗</a></div>
+            <div class="item"><h4>AitherSwarmBench v1.0</h4><p>8/8 hard-oracle swarm gates across
+            RTX 5090 (8 × 65K ctx in 3.62 GiB, up to 344.5 tok/s agg) and DGX Spark (4 × 256K =
+            1.04M ctx in 17.38 GiB) with KV-multiplexed Fork/Slice/Join.</p><a class="more" href="https://github.com/Aitherium/awzeal-core" rel="noopener">benchmarks ↗</a></div>
             <div class="item"><h4>The pool</h4><p>DeepSeek-class mixture-of-experts served across a
-            DGX Spark, an RTX 5090 and a Ryzen box on 1 GbE at 23.6 tokens a second, with the four
-            falsified hypotheses published alongside the one that held.</p><a class="more" href="https://blog.aitherium.com/blog/one-model-two-machines-distributed-inference-on-hardware-we-own" rel="noopener">the receipt ↗</a></div>
+            DGX Spark, an RTX 5090 and a Ryzen box on 1 GbE at 23.6 tokens a second, plus 33–36 tok/s
+            speculative decoding on GB10 with the falsified hypotheses published alongside.</p><a class="more" href="https://blog.aitherium.com/blog/one-model-two-machines-distributed-inference-on-hardware-we-own" rel="noopener">the receipt ↗</a></div>
             <div class="item"><h4>AitherNet · the commons</h4><p>Identity-based enrollment, VM-isolated
             contribution, fail-closed tenancy, meshes that federate. Deployed in part, specified in
             full, honestly tabled.</p><a class="more" href="transparency.html#deployed">deployed vs specified ↗</a></div>
@@ -145,7 +147,7 @@
             conversations.</p><a class="more" href="https://relay.aitherium.com" rel="noopener">the relay ↗</a> &nbsp; <a class="more" href="https://discord.com/invite/PTnskaWc" rel="noopener">Discord ↗</a></div>
             <div class="item"><h4>The nodes</h4><p>A laptop, a workstation, a box in a closet. One
             command installs the stack and the node registers itself.</p><a class="more" href="get-involved.html#hardware">run a node ↗</a></div>
-            <div class="item"><h4>The builders</h4><p>Ninety public repositories and a
+            <div class="item"><h4>The builders</h4><p>121 public repositories and a
             contribution lane that starts with an issue.</p><a class="more" href="https://github.com/Aitherium" rel="noopener">GitHub ↗</a></div>
             <div class="item"><h4>The record</h4><p>What is deployed, what is specified, what is not
             yet published. Updated when reality changes.</p><a class="more" href="transparency.html">inspect ↗</a></div>
