@@ -35,7 +35,29 @@ PAGES = "https://aitherium.github.io"
 BUILT_ON_SRC = "https://aitherium.com/ecosystem.json"
 RELAY = "https://relay.aitherium.com"
 CONTACT = "mailto:foundation@aitherium.org"
-DISCORD = "https://discord.gg/kKhgRm9wH"
+DISCORD_GUILD_ID = "1470279244113510466"
+DISCORD = "https://discord.com/invite/PTnskaWc"
+
+DISCORD_WIDGET_HTML = f"""      <div class="discord-live" data-discord-widget="{DISCORD_GUILD_ID}">
+        <div class="discord-live-main">
+          <div class="discord-live-eyebrow">
+            <span class="discord-live-dot" aria-hidden="true"></span>
+            <span data-discord-presence>Live on Discord</span>
+            <span class="discord-live-sep">·</span>
+            <span class="discord-live-pill">#awnboard</span>
+            <span class="discord-live-pill" data-discord-voice hidden></span>
+          </div>
+          <p class="discord-live-title" data-discord-name>Aitherium Collective</p>
+          <p class="discord-live-sub">Builders, operators, and live Aither agents coordinating local inference, open bricks, and community hardware.</p>
+          <div class="discord-live-roster">
+            <div class="discord-live-avatars" data-discord-avatars aria-label="Online Discord members"></div>
+            <span class="discord-live-names" data-discord-names></span>
+          </div>
+        </div>
+        <div class="discord-live-actions">
+          <a class="btn btn-primary" data-discord-invite href="{DISCORD}" rel="noopener">Join Discord ↗</a>
+        </div>
+      </div>"""
 
 # The sibling domains, the same list aitherium.com renders
 # (.ELEMENT/BRAND_CENTER.yaml family_sites there). Names only: this site makes no
@@ -785,6 +807,7 @@ INDEX = f"""  <section class="hero">
         <a class="btn btn-forge" href="get-involved.html">Get involved</a>
         <a class="btn" href="transparency.html">Inspect the record</a>
       </div>
+{DISCORD_WIDGET_HTML}
     </div>
   </section>
 """
@@ -1089,9 +1112,10 @@ START = f"""  <section class="hero" style="padding-bottom:40px">
       not centralise. The rooms are where the people doing it already are.</p>
       <div class="actions">
         <a class="btn btn-forge" href="{RELAY}" rel="noopener">Join the rooms</a>
-        <a class="btn" href="{DISCORD}" rel="noopener">The Collective on Discord</a>
+        <a class="btn" data-discord-invite href="{DISCORD}" rel="noopener">The Collective on Discord</a>
         <a class="btn" href="{BLOG}/blog/you-wont-be-replaced-youll-become-an-operator" rel="noopener">The operator essay</a>
       </div>
+{DISCORD_WIDGET_HTML}
     </div>
   </section>
 """
@@ -1652,7 +1676,8 @@ GET_INVOLVED = f"""  <section class="hero" style="padding-bottom:40px">
         <p>Public chat on the open relay is where the builders and operators actually talk, ask and
         ship. It is persistent, it is public, and the knowledge of the whole ecosystem moves through
         it daily. Everything else on this page is easier after this step.</p>
-        <div class="actions"><a class="btn btn-primary" href="{RELAY}" rel="noopener">Join the rooms</a><a class="btn" href="{DISCORD}" rel="noopener">The Collective on Discord</a></div>
+        <div class="actions"><a class="btn btn-primary" href="{RELAY}" rel="noopener">Join the rooms</a><a class="btn" data-discord-invite href="{DISCORD}" rel="noopener">The Collective on Discord</a></div>
+{DISCORD_WIDGET_HTML}
       </div>
     </div>
   </section>

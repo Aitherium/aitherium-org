@@ -95,6 +95,68 @@
       .catch(function () { /* stays hidden: no box, no error text */ });
   }
 
+  // ── live discord collective widget ───────────────────────────────────
+  // Progressive enhancement: static HTML already renders the working invite
+  // and copy. When JS is available, hydrate live presence, avatar stack, and
+  // the current instant_invite from Discord's public widget JSON.
+  var discordNodes = Array.prototype.slice.call(document.querySelectorAll('[data-discord-widget]'));
+  if (discordNodes.length && window.fetch) {
+    var gid = discordNodes[0].getAttribute('data-discord-widget') || '1470279244113510466';
+    window.fetch('https://discord.com/api/guilds/' + encodeURIComponent(gid) + '/widget.json', { credentials: 'omit' })
+      .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+      .then(function (data) {
+        if (!data || typeof data !== 'object') return;
+        var invite = typeof data.instant_invite === 'string' && /^https:\/\/discord\./i.test(data.instant_invite)
+          ? data.instant_invite : '';
+        if (invite) {
+          Array.prototype.forEach.call(document.querySelectorAll('[data-discord-invite]'), function (a) {
+            a.setAttribute('href', invite);
+          });
+        }
+        var members = Array.isArray(data.members) ? data.members : [];
+        var total = typeof data.presence_count === 'number' ? data.presence_count : members.length;
+        discordNodes.forEach(function (node) {
+          var nameEl = node.querySelector('[data-discord-name]');
+          if (nameEl && typeof data.name === 'string' && data.name) nameEl.textContent = data.name;
+          var presEl = node.querySelector('[data-discord-presence]');
+          if (presEl && typeof total === 'number') presEl.textContent = total + ' online now';
+          var voiceEl = node.querySelector('[data-discord-voice]');
+          if (voiceEl && Array.isArray(data.channels) && data.channels.length && data.channels[0].name) {
+            voiceEl.textContent = 'Voice · ' + data.channels[0].name;
+            voiceEl.hidden = false;
+          }
+          var avEl = node.querySelector('[data-discord-avatars]');
+          if (avEl && members.length) {
+            avEl.textContent = '';
+            var shown = members.slice(0, 7);
+            shown.forEach(function (m) {
+              if (!m || typeof m.avatar_url !== 'string' || !/^https:\/\/cdn\.discordapp\.com\//i.test(m.avatar_url)) return;
+              var img = document.createElement('img');
+              img.className = 'discord-live-avatar';
+              img.src = m.avatar_url;
+              img.alt = m.username || 'Member';
+              img.title = m.username ? m.username + ' (' + (m.status || 'online') + ')' : 'Online member';
+              img.loading = 'lazy';
+              img.referrerPolicy = 'no-referrer';
+              avEl.appendChild(img);
+            });
+            if (total > shown.length) {
+              var more = document.createElement('span');
+              more.className = 'discord-live-more';
+              more.textContent = '+' + (total - shown.length);
+              avEl.appendChild(more);
+            }
+          }
+          var namesEl = node.querySelector('[data-discord-names]');
+          if (namesEl && members.length) {
+            var top = members.slice(0, 5).map(function (m) { return m && m.username; }).filter(Boolean);
+            if (top.length) namesEl.textContent = top.join(' · ') + ' online';
+          }
+        });
+      })
+      .catch(function () { /* keep static fallback */ });
+  }
+
   // ── the periodic table ───────────────────────────────────────────────
   var table = document.querySelector('.pt');
   var detail = document.querySelector('.pt-detail');
