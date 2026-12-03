@@ -36,7 +36,7 @@ BUILT_ON_SRC = "https://aitherium.com/ecosystem.json"
 RELAY = "https://relay.aitherium.com"
 CONTACT = "mailto:foundation@aitherium.org"
 DISCORD_GUILD_ID = "1470279244113510466"
-DISCORD = "https://discord.com/invite/PTnskaWc"
+DISCORD = "https://aitherium.com/discord/"
 
 DISCORD_WIDGET_HTML = f"""      <div class="discord-live" data-discord-widget="{DISCORD_GUILD_ID}">
         <div class="discord-live-main">
@@ -67,6 +67,11 @@ DISCORD_WIDGET_HTML = f"""      <div class="discord-live" data-discord-widget="{
 FAMILY_SITES = (
     ("aitherium.org", "https://aitherium.org/"),
     ("openaw.org", "https://www.openaw.org/"),
+    ("developer.aitherium.com", "https://developer.aitherium.com/"),
+    ("field partners", "https://www.openaw.org/partners"),
+    ("discord fleet", "https://www.openaw.org/discord"),
+    ("occupysaas", "https://www.openaw.org/s/occupysaas"),
+    ("shadowbroker", "https://shadowbroker.aitherium.com/"),
     ("wesyn.org", "https://wesyn.org/"),
     ("aionyn", "https://aionyn.aitherium.com/"),
     ("eusyra.com", "https://eusyra.com/"),
@@ -216,6 +221,7 @@ def head(title: str, desc: str, path: str) -> str:
   <link rel="stylesheet" href="kit/frame.css">
   <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="styles.css">
+  <script defer src="https://www.openaw.org/constellation-bar.js"></script>
   {THEME_BOOT}
 </head>
 <body>
