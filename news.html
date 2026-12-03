@@ -20,8 +20,9 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
   <link rel="stylesheet" href="kit/tokens.css">
   <link rel="stylesheet" href="kit/frame.css">
-  <link rel="stylesheet" href="theme.css?v=039da680b2">
-  <link rel="stylesheet" href="styles.css?v=307dcea435">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="https://www.openaw.org/constellation-bar.js"></script>
   <script>(function(){var d=document.documentElement,t;try{t=localStorage.getItem('aitherium-theme')}catch(e){}
   d.setAttribute('data-theme',t==='dark'?'dark':'light');
   var m=document.createElement('meta');m.name='theme-color';
@@ -58,11 +59,6 @@
     <div class="container">
       <span class="kicker">Selected · the thesis in the order it was written</span>
       <ul class="posts">
-        <li><span class="d">2026-12-02</span><div><h3><a href="https://github.com/Aitherium/awzeal-core" rel="noopener">awzeal-core Open-Sourced Under GNU GPLv3 (4.4 MB C/CUDA, Zero PyTorch, Zero llama.cpp)</a></h3><p>516 KB of readable C and CUDA source covering 1.58-bit Hadamarized TurboQuant KV, zero-barrier Split-K FlashDecoding, bucketed 1-launch CUDA Graphs, Q8_0 ViT, and MRL-64 KV scoring — verifiable locally in two commands.</p></div></li>
-        <li><span class="d">2026-12-01</span><div><h3><a href="https://blog.aitherium.com/blog/awzeal-memory-and-performance-ledger" rel="noopener">11.5–14 GiB of VRAM Freed, 53× Faster Vision, 5.0 MB of C/CUDA: The awzeal Memory &amp; Performance Ledger</a></h3><p>Every measured GPU VRAM, CPU 3D V-Cache (−50.4% RAM across 8 agents), Split-K FlashDecoding (50–69 tok/s at 4k–8k+ ctx), and GPU-step preemption saving across RTX 5090, DGX Spark, and Ryzen 9 9950X3D.</p></div></li>
-        <li><span class="d">2026-12-01</span><div><h3><a href="https://blog.aitherium.com/blog/aither-omni-embed-awzeal-surgical-kv-eviction" rel="noopener">11.14 µs On-GPU FP16 MRL-64 Semantic KV Scoring &amp; Ed25519 Signed Ontology Slabs</a></h3><p>Scoring 10,000 KV blocks at batch=16 in 19.97 µs (8,012.8M blocks/s) inside one CUDA context, 95% pinned survival with SHA-256 DDR5/NVMe tombstones and exact RoPE-delta recall, under a strict 3-Plane Kernel Boundary.</p></div></li>
-        <li><span class="d">2026-11-29</span><div><h3><a href="https://blog.aitherium.com/blog/aither-swarm-bench-zeal-batch-kv-mux" rel="noopener">AitherSwarmBench v1.0: 8/8 Hard-Oracle Pass Across RTX 5090 &amp; DGX Spark</a></h3><p>8 × 65K ctx in 3.62 GiB VRAM on RTX 5090 (up to 344.5 tok/s agg), 4 × 256K = 1.04M ctx in 17.38 GiB on DGX Spark, KV-multiplexed Fork/Slice/Join, and 86.31% (65/65) exact-predicate AitherBench score.</p></div></li>
-        <li><span class="d">2026-11-29</span><div><h3><a href="https://blog.aitherium.com/blog/awzeal-blackwell-cuda-zero-copy-spark-5090" rel="noopener">Beating llama.cpp by 1.8× at 256K Context on DGX Spark + 100 Linux 7 Kernels in One Chrome Tab</a></h3><p>20.42 tok/s in 8.54 GiB zero-copy unified RAM (39.2 ms cold load) vs llama.cpp's 11.34 tok/s / 18.1 GiB, plus 100 simultaneous aarch64 Linux 7.3.4+ kernels in 890.8 MB via WebAssembly JSPI.</p></div></li>
         <li><span class="d">2026-08-14</span><div><h3><a href="https://blog.aitherium.com/blog/earned-arrogance" rel="noopener">Earned Arrogance</a></h3><p>A defence of being insufferable about the things you can prove. Humility is a virtue when you are guessing; the git history timestamps every call.</p></div></li>
         <li><span class="d">2026-08-14</span><div><h3><a href="https://blog.aitherium.com/blog/i-measured-my-software-factory-36-million-lines-in-10-months" rel="noopener">I Measured My Software Factory: 36 Million Lines in 10 Months</a></h3><p>Every repo, deduped by root commit, author-filtered, lockfiles stripped. Then the harder query: how much of it survived.</p></div></li>
         <li><span class="d">2026-07-24</span><div><h3><a href="https://blog.aitherium.com/blog/one-model-two-machines-distributed-inference-on-hardware-we-own" rel="noopener">One Model, Two Machines</a></h3><p>A 27B model with its brain cut in half, running on a gaming GPU and an idle ARM box at once, over an ordinary LAN. It answered.</p></div></li>
@@ -73,7 +69,7 @@
         <li><span class="d">2026-03-05</span><div><h3><a href="https://blog.aitherium.com/blog/you-wont-be-replaced-youll-become-an-operator" rel="noopener">You Won't Be Replaced by AI. You'll Become an Operator.</a></h3><p>The demand surface for software is infinite, compute is not free, and relationships do not scale. That distributes opportunity instead of concentrating it.</p></div></li>
         <li><span class="d">2026-03</span><div><h3><a href="https://blog.aitherium.com/blog/we-gave-an-ai-agent-its-own-linux-box" rel="noopener">We Gave an AI Agent Its Own Linux Box</a></h3><p>Stop sandboxing the agent; give it the whole box, a lifeline it cannot disable, and an ISO that boots the entire stack with the network cable unplugged.</p></div></li>
       </ul>
-      <div class="actions"><a class="btn btn-primary" href="https://blog.aitherium.com" rel="noopener">All 433 posts</a></div>
+      <div class="actions"><a class="btn btn-primary" href="https://blog.aitherium.com" rel="noopener">All 243 posts</a></div>
     </div>
   </section>
   </div>
@@ -83,10 +79,10 @@
   <div class="fk-about-hd"><img class="fk-mark" src="brand/aither-icon.svg" alt="" aria-hidden="true"><h2 id="fk-about-h">About this OS</h2></div>
   <p class="fk-brandlines"><span>Aitherium · the element of creation</span><span>Aither — the medium creation moves through</span></p>
   <div class="fk-family"><a href="https://aitherium.com/about"><span class="n">Aitherium</span><span class="r">the company</span></a><a href="https://aitherium.com/"><span class="n">AitherOS</span><span class="r">the OS</span></a><a href="https://aitherium.github.io/awnix/"><span class="n m">awnix</span><span class="r">the base</span></a><a href="https://aitherium.github.io/awdk/"><span class="n m">awdk</span><span class="r">the SDK</span></a><a href="https://aitherium.github.io/awsh/"><span class="n m">awsh</span><span class="r">the shell</span></a><a href="https://aitherium.github.io/"><span class="n m">aw* bricks</span><span class="r">the frameworks</span></a><a href="https://aitherium.com/studio"><span class="n">The Studio</span><span class="r">build apps, agents, workflows</span></a></div>
-  <p class="fk-colophon">the family: <a href="https://aitherium.org/" rel="noopener">aitherium.org</a> · <a href="https://www.openaw.org/" rel="noopener">openaw.org</a> · <a href="https://wesyn.org/" rel="noopener">wesyn.org</a> · <a href="https://aionyn.aitherium.com/" rel="noopener">aionyn</a> · <a href="https://eusyra.com/" rel="noopener">eusyra.com</a><br>
+  <p class="fk-colophon">the family: <a href="https://aitherium.org/" rel="noopener">aitherium.org</a> · <a href="https://www.openaw.org/" rel="noopener">openaw.org</a> · <a href="https://developer.aitherium.com/" rel="noopener">developer.aitherium.com</a> · <a href="https://www.openaw.org/partners" rel="noopener">field partners</a> · <a href="https://www.openaw.org/discord" rel="noopener">discord fleet</a> · <a href="https://www.openaw.org/s/occupysaas" rel="noopener">occupysaas</a> · <a href="https://shadowbroker.aitherium.com/" rel="noopener">shadowbroker</a> · <a href="https://wesyn.org/" rel="noopener">wesyn.org</a> · <a href="https://aionyn.aitherium.com/" rel="noopener">aionyn</a> · <a href="https://eusyra.com/" rel="noopener">eusyra.com</a><br>
   the foundation: <a href="start.html">start</a> · <a href="about.html">thesis</a> · <a href="programs.html">programs</a> · <a href="transparency.html">transparency</a> · <a href="get-involved.html">get involved</a> · <a href="news.html">news</a> · <a href="https://aitherium.com/">sign on</a><br>
   the world: <a href="https://github.com/Aitherium" rel="noopener">github</a> · <a href="https://aitherium.github.io/awknowledge/" rel="noopener">the codex</a> ·
-  <a href="https://relay.aitherium.com" rel="noopener">the rooms</a> · <a href="https://discord.com/invite/PTnskaWc" rel="noopener">the collective on discord</a> ·
+  <a href="https://relay.aitherium.com" rel="noopener">the rooms</a> · <a href="https://aitherium.com/discord/" rel="noopener">the collective on discord</a> ·
   <a href="https://wizzense.github.io/" rel="noopener">the builder · wizzense</a> · <a href="https://aitherium.com/trust/" rel="noopener">trust &amp; security</a> · <a href="mailto:foundation@aitherium.org">contact</a><br>
   © 2026 Aitherium Foundation · <a href="https://github.com/Aitherium/aitherium-org" rel="noopener">this site is a public repo</a> ·
   no hyperscale · your hardware · your weights · your agents</p>
@@ -94,6 +90,6 @@
 <nav class="fk-dock" aria-label="The family"><a href="https://aitherium.com/" aria-label="AitherOS"><img class="fk-mark" src="brand/aither-icon.svg" alt="" aria-hidden="true"></a><span class="fk-sep" aria-hidden="true"></span><a href="https://aitherium.github.io/">bricks</a><a href="https://aitherium.github.io/awdk/">awdk</a><a href="https://aitherium.github.io/awsh/">awsh</a><a href="https://aitherium.github.io/awnix/">awnix</a><a href="https://aitherium.github.io/awknowledge/">guide</a><a href="https://blog.aitherium.com/">journal</a></nav>
 <script type="application/json" id="fk-index">[{"t":"Start","h":"start.html","k":"foundation","d":""},{"t":"Thesis","h":"about.html","k":"foundation","d":""},{"t":"Programs","h":"programs.html","k":"foundation","d":""},{"t":"Transparency","h":"transparency.html","k":"foundation","d":""},{"t":"Get involved","h":"get-involved.html","k":"foundation","d":""},{"t":"News","h":"news.html","k":"foundation","d":""},{"t":"Sign on","h":"https://aitherium.com/","k":"foundation","d":"AitherOS Online"},{"t":"Aitherium","h":"https://aitherium.com/about","k":"family","d":"the company"},{"t":"AitherOS","h":"https://aitherium.com/","k":"family","d":"the OS"},{"t":"awnix","h":"https://aitherium.github.io/awnix/","k":"family","d":"the base"},{"t":"awdk","h":"https://aitherium.github.io/awdk/","k":"family","d":"the SDK"},{"t":"awsh","h":"https://aitherium.github.io/awsh/","k":"family","d":"the shell"},{"t":"aw* bricks","h":"https://aitherium.github.io/","k":"family","d":"the frameworks"},{"t":"The Studio","h":"https://aitherium.com/studio","k":"family","d":"build apps, agents, workflows"},{"t":"journal","h":"https://blog.aitherium.com/","k":"family","d":"how it is built"}]</script>
 <script src="kit/spotlight.js"></script>
-<script src="app.js?v=b403d692b2"></script>
+<script src="app.js"></script>
 </body>
 </html>
