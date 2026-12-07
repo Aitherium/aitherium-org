@@ -20,8 +20,8 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
   <link rel="stylesheet" href="kit/tokens.css">
   <link rel="stylesheet" href="kit/frame.css">
-  <link rel="stylesheet" href="theme.css">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="theme.css?v=039da680b2">
+  <link rel="stylesheet" href="styles.css?v=307dcea435">
   <script defer src="https://www.openaw.org/constellation-bar.js"></script>
   <script>(function(){var d=document.documentElement,t;try{t=localStorage.getItem('aitherium-theme')}catch(e){}
   d.setAttribute('data-theme',t==='dark'?'dark':'light');
@@ -153,10 +153,13 @@
             rest of us rent from the tap.</p>
             <p>In September 2026 the frontier labs began saying the first half themselves:
             <a href="https://darioamodei.com/post/we-must-pace-the-frontier" rel="noopener">"We must pace the frontier"</a>, with the others
-            agreeing within the hour. We said stop in August. The difference is who gets to keep
-            running while everyone else paces. <strong>Slowing the frontier is only safe if the
-            floor is owned</strong>: open weights, open code, on hardware that answers to the person
-            who bought it.</p>
+            agreeing within the hour. In December 2026 Microsoft's CEO conceded the rest:
+            <a href="https://snscratchpad.com/posts/two-frontiers-of-intelligence/" rel="noopener">a datacenter full of geniuses is "a railroad to
+            nowhere"</a> without decision engines, multi-model routing, and model substitutability —
+            and then concluded "we need to do both." We said stop in August. The difference is who
+            gets to keep running while everyone else paces. <strong>Slowing the frontier is only safe
+            if the floor is owned</strong>: open weights, open code, on hardware that answers to the
+            person who bought it.</p>
           </div>
         </li>
         <li>
@@ -293,6 +296,34 @@
             <tr><td>Who gets it</td><td class="old">the customers who can afford Palantir</td><td class="new">the operator with a laptop, and the businesses in their town</td></tr>
           </tbody>
           <tfoot><tr><td colspan="3">Their claims: Palantir AIPCon 11, 2026-09. Ours: <a href="index.html#receipts">the receipts</a>, <a href="transparency.html#deployed">deployed versus specified</a>, and <a href="https://github.com/Aitherium/awtoll" rel="noopener">awtoll</a>.</td></tr></tfoot>
+        </table>
+      </div></div>
+
+      <div class="section-head" style="margin-top:72px" id="second-frontier">
+        <div class="num"><b>§02c</b>the second frontier</div>
+        <div>
+          <h2>The second frontier, without the&nbsp;landlord.</h2>
+          <p>In December 2026 Microsoft's CEO published <a href="https://snscratchpad.com/posts/two-frontiers-of-intelligence/" rel="noopener">"The Two
+          Frontiers of Intelligence"</a>, arguing that everyday tasks are saturated, a datacenter full of
+          geniuses is a railroad to nowhere, and competitive advantage belongs to the system around the
+          models: decision engines, multi-model Fusion, automatic effort routing, domain traces, and
+          model substitutability. He is right on the architecture. Here is the half his sovereignty test
+          leaves out.</p>
+        </div>
+      </div>
+      <div class="ledger-wrap"><div class="ledger">
+        <table>
+          <thead><tr><th>The claim</th><th>Microsoft's version</th><th>Ours</th></tr></thead>
+          <tbody>
+            <tr><td>Build the system around the models ("second frontier")</td><td class="old">"We need to do both" — keep building hyperscale datacenters alongside enterprise cloud orchestration</td><td class="new"><a href="https://blog.aitherium.com/blog/the-brain-is-a-plug" rel="noopener">The brain is a plug; we built the body</a> (2026-03-26) — an open OS on hardware you own, zero hyperscale required</td></tr>
+            <tr><td>Decision engines before LLMs</td><td class="old">classifiers that choose when to invoke intelligence and how much</td><td class="new"><a href="https://github.com/Aitherium/awdecide" rel="noopener">awdecide</a> (2026-09-21): any decider behind an outcome loop lifts a coin flip to 92.5% and a 72.5% decider to 96.1% on 1/7th the calls; repeat resolved decisions cost zero model calls</td></tr>
+            <tr><td>Multi-model coding orchestration ("Fusion")</td><td class="old">GitHub Copilot Fusion — closed SaaS orchestration on metered cloud</td><td class="new"><a href="https://blog.aitherium.com/blog/aitherzeal-1bit-vs-qwen4-4bit-dgx-spark-and-fusion-coding" rel="noopener">AitherOS Fusion</a> + <a href="https://github.com/Aitherium/opencopilot" rel="noopener">OpenCopilot</a> (2026-12-06): 1-bit AitherZeal-35B v2 (8.81 GiB, 60–121 tok/s GB10 / 148–179 tok/s 5090) beside 4-bit Qwen4-35B-A3B on one desk box; $0.63/task hybrid, $0/month local</td></tr>
+            <tr><td>Route by difficulty; retire manual effort pickers</td><td class="old">"I now mostly choose effort level (which will be the next to go!)"</td><td class="new"><a href="https://github.com/Aitherium/awdk" rel="noopener">awdk</a> + <a href="https://github.com/Aitherium/awrouter" rel="noopener">awrouter</a> (2026-04-13): automatic effort scaling (L1–L10); desk-GPU digging cuts frontier context to <a href="https://blog.aitherium.com/blog/frontier-tokens-are-for-deciding" rel="noopener">one-third</a> (2026-10-26); &gt;80% of calls stay local</td></tr>
+            <tr><td>Tune open-weight models on your own traces</td><td class="old">Unilever enterprise engagement with Microsoft</td><td class="new"><a href="https://blog.aitherium.com/blog/the-only-moat-is-time" rel="noopener">The only moat is time</a> (2026-06-13): local ternary KL-QAT (+13.14 pts over 4-bit Qwen4 on 345 tasks), <a href="https://github.com/Aitherium/awmine" rel="noopener">awmine</a>, and <a href="https://aitherium.github.io/awknowledge/" rel="noopener">awknowledge</a> (27,939 prompts)</td></tr>
+            <tr><td>Jevons paradox ("efficiency becomes growth")</td><td class="old">more enterprise cloud consumption</td><td class="new"><a href="https://blog.aitherium.com/blog/you-wont-be-replaced-youll-become-an-operator" rel="noopener">The operator economy</a> (2026-03-05): 33 million small businesses served by local operators running owned boxes in back rooms</td></tr>
+            <tr><td>The sovereignty test</td><td class="old">"Substitute any model" — while staying inside a rented cloud</td><td class="new">substitute the model <em>and</em> own the hardware <em>and</em> own the OS: awnix, <a href="https://github.com/Aitherium/awzeal-core" rel="noopener">awzeal-core</a> (AGPLv3), awdk, and openAW</td></tr>
+          </tbody>
+          <tfoot><tr><td colspan="3">Their essay: <a href="https://snscratchpad.com/posts/two-frontiers-of-intelligence/" rel="noopener">Satya Nadella, "The Two Frontiers of Intelligence", 2026-12-06</a>. Our full receipt ledger: <a href="https://blog.aitherium.com/blog/satya-nadella-found-the-second-frontier-we-built-the-body" rel="noopener">Satya Nadella Found the Second Frontier. We Built the Body Nine Months Ago ↗</a> and <a href="https://live.agentvs.ai/bench/" rel="noopener">live benchmarks ↗</a>.</td></tr></tfoot>
         </table>
       </div></div>
     </div>
@@ -513,15 +544,17 @@
         </div>
       </div>
     <ul class="receipts">
+      <li><span class="v">4.4 MB<small>C/CUDA core</small></span><span class="what"><strong>awzeal-core</strong> (GNU AGPLv3): zero PyTorch, zero llama.cpp. Readable C and CUDA kernels unifying ternary LLM decode, Q8_0 vision, MRL-64 embeddings, and Whisper in one CUDA context, verifiable locally in two commands.</span><span class="src"><a href="https://github.com/Aitherium/awzeal-core" rel="noopener">awzeal-core, 2026-12-02</a></span></li>
+      <li><span class="v">+13.14<small>pts · 3.5–7× faster</small></span><span class="what"><strong>1-bit AitherZeal-35B v2</strong> (8.81 GiB GPU, 60–121 tok/s single-agent on DGX Spark GB10, 148–179 tok/s on RTX 5090) beat 4-bit Qwen4-35B-A3B (21.17 GiB, 17.3 tok/s) on the same 345-task suite on identical silicon — and pairing both in <strong>AitherOS Fusion</strong> cuts hybrid coding spend to $0.63/task ($0/mo local).</span><span class="src"><a href="https://blog.aitherium.com/blog/aitherzeal-1bit-vs-qwen4-4bit-dgx-spark-and-fusion-coding" rel="noopener">2026-12-06</a></span></li>
+      <li><span class="v">96.1%<small>on 1/7th calls</small></span><span class="what"><strong>awdecide</strong> puts any decision model behind an outcome loop (ask, act, resolve): lifts a coin flip to 92.5% and a 72.5% decider to 96.1% while cutting model calls from 400 to 55. Identical resolved decisions cost zero model calls.</span><span class="src"><a href="https://blog.aitherium.com/blog/seven-deciders-in-a-week-the-model-was-never-the-product" rel="noopener">2026-09-21</a></span></li>
+      <li><span class="v">20.42<small>tok/s @ 256K</small></span><span class="what">27B ternary weights on NVIDIA <strong>DGX Spark (GB10)</strong> in 8.54 GiB zero-copy unified RAM (39.2 ms cold load) — 1.80× faster and 9.56 GiB lighter than llama.cpp (11.34 tok/s, 18.1 GiB) via 1.58-bit TurboQuant KV.</span><span class="src"><a href="https://blog.aitherium.com/blog/awzeal-blackwell-cuda-zero-copy-spark-5090" rel="noopener">2026-11-29</a></span></li>
+      <li><span class="v">53×<small>faster vision</small></span><span class="what">Native CUDA vision on one <strong>RTX 5090</strong>: 433.2 ms end-to-end and 70.74 tok/s batch=1 decode (vs 22,923 ms / 10.94 tok/s), freeing 11.5–14 GiB of VRAM via resident Q8_0 ViT.</span><span class="src"><a href="https://blog.aitherium.com/blog/awzeal-memory-and-performance-ledger" rel="noopener">2026-12-01</a></span></li>
+      <li><span class="v">100<small>Linux 7 kernels</small></span><span class="what">One hundred live <strong>Linux 7.3.4+ (aarch64) kernels</strong> booted simultaneously inside one Chromium browser tab via WebAssembly JSPI in 890.8 MB total delta RAM (8.91 MB/kernel).</span><span class="src"><a href="https://blog.aitherium.com/blog/awzeal-blackwell-cuda-zero-copy-spark-5090" rel="noopener">2026-11-29</a></span></li>
       <li><span class="v">23.6<small>tok/s</small></span><span class="what">A <strong>284-billion-parameter</strong> mixture-of-experts model served across three machines on a 1 GbE home network. Transport was 1–2% of per-token cost; the field's reflex to blame the network was measured and falsified.</span><span class="src"><a href="https://blog.aitherium.com/blog/one-model-two-machines-distributed-inference-on-hardware-we-own" rel="noopener">AitherNet report, 2026-08</a></span></li>
-      <li><span class="v">2<small>machines</small></span><span class="what">A 27B model with its layers <strong>split across a gaming GPU and an idle ARM box</strong>, passing activations over the same network your printer uses. It answered correctly.</span><span class="src"><a href="https://blog.aitherium.com/blog/one-model-two-machines-distributed-inference-on-hardware-we-own" rel="noopener">2026-07-24</a></span></li>
       <li><span class="v">969<small>seconds</small></span><span class="what">A fresh cloud box became a <strong>self-registered, AI-capable CI runner</strong> on awnix: built from source, secrets shredded at boot, no password anywhere.</span><span class="src"><a href="https://github.com/Aitherium/awnix" rel="noopener">awnix, 2026-08</a></span></li>
-      <li><span class="v">236 MB<small>→ 3.6 GB</small></span><span class="what">Bonsai brains that run in an <strong>unmodified browser</strong> on the visitor's own GPU, four sizes, chosen by the device. No install, no account, no terminal.</span><span class="src"><a href="https://aitherium.com/" rel="noopener">aitherium.com, 2026-08</a></span></li>
-      <li><span class="v">28.9M<small>params</small></span><span class="what">A language model running on an <strong>$8 microcontroller</strong>. That is the floor of the edge role: a node too small to hold an expert can still route, sense and draft.</span><span class="src"><a href="https://github.com/Aitherium" rel="noopener">AitherNet report, 2026-08</a></span></li>
-      <li><span class="v">36M<small>lines / 10 mo</small></span><span class="what">The software factory, measured: every repo, deduped by root commit, author-filtered, lockfiles and vendored code stripped. The instrument ships in the repo with a self-test.</span><span class="src"><a href="https://blog.aitherium.com/blog/i-measured-my-software-factory-36-million-lines-in-10-months" rel="noopener">2026-08-14</a></span></li>
       <li><span class="v">27,939<small>prompts</small></span><span class="what">The operator doctrine is <strong>mined from 3,183 real sessions over 210 days</strong>, re-measured on held-out data, and published as an installable pack rather than a blog post about being smart.</span><span class="src"><a href="https://aitherium.github.io/awknowledge/" rel="noopener">awknowledge</a></span></li>
-      <li><span class="v">98<small>documented bricks</small></span><span class="what">Of 91 registered. Each installs on its own, runs offline, needs no account. Every repo and docs page above answered 200 the day this was written.</span><span class="src"><a href="https://github.com/Aitherium" rel="noopener">registry, 2026-11-22</a></span></li>
-      <li><span class="v">321<small>published posts</small></span><span class="what">Field reports, doctrine and corrections, in the order they happened. The blog is the record; this site points at it.</span><span class="src"><a href="https://blog.aitherium.com" rel="noopener">counted 2026-10-27</a></span></li>
+      <li><span class="v">131<small>public repos</small></span><span class="what">72 public bricks with docs out of 98 registered, plus awzeal-core, opencopilot, and standalone tools. Each installs on its own, runs offline, and needs no account.</span><span class="src"><a href="https://github.com/Aitherium" rel="noopener">GitHub, 2026-12-07</a></span></li>
+      <li><span class="v">375<small>published posts</small></span><span class="what">Field reports, kernel benchmarks, doctrine and corrections, in the order they happened. The blog is the record; this site points at it.</span><span class="src"><a href="https://blog.aitherium.com" rel="noopener">counted 2026-12-07</a></span></li>
     </ul>
     </div>
   </section>
@@ -640,6 +673,6 @@
 <nav class="fk-dock" aria-label="The family"><a href="https://aitherium.com/" aria-label="AitherOS"><img class="fk-mark" src="brand/aither-icon.svg" alt="" aria-hidden="true"></a><span class="fk-sep" aria-hidden="true"></span><a href="https://aitherium.github.io/">bricks</a><a href="https://aitherium.github.io/awdk/">awdk</a><a href="https://aitherium.github.io/awsh/">awsh</a><a href="https://aitherium.github.io/awnix/">awnix</a><a href="https://aitherium.github.io/awknowledge/">guide</a><a href="https://blog.aitherium.com/">journal</a></nav>
 <script type="application/json" id="fk-index">[{"t":"Start","h":"start.html","k":"foundation","d":""},{"t":"Thesis","h":"about.html","k":"foundation","d":""},{"t":"Programs","h":"programs.html","k":"foundation","d":""},{"t":"Transparency","h":"transparency.html","k":"foundation","d":""},{"t":"Get involved","h":"get-involved.html","k":"foundation","d":""},{"t":"News","h":"news.html","k":"foundation","d":""},{"t":"Sign on","h":"https://aitherium.com/","k":"foundation","d":"AitherOS Online"},{"t":"Aitherium","h":"https://aitherium.com/about","k":"family","d":"the company"},{"t":"AitherOS","h":"https://aitherium.com/","k":"family","d":"the OS"},{"t":"awnix","h":"https://aitherium.github.io/awnix/","k":"family","d":"the base"},{"t":"awdk","h":"https://aitherium.github.io/awdk/","k":"family","d":"the SDK"},{"t":"awsh","h":"https://aitherium.github.io/awsh/","k":"family","d":"the shell"},{"t":"aw* bricks","h":"https://aitherium.github.io/","k":"family","d":"the frameworks"},{"t":"The Studio","h":"https://aitherium.com/studio","k":"family","d":"build apps, agents, workflows"},{"t":"journal","h":"https://blog.aitherium.com/","k":"family","d":"how it is built"}]</script>
 <script src="kit/spotlight.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=b403d692b2"></script>
 </body>
 </html>
