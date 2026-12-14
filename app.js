@@ -157,6 +157,30 @@
       .catch(function () { /* keep static fallback */ });
   }
 
+  // ── 25 Days of Nixmas live countdown ─────────────────────────────────
+  var nixmasEls = Array.prototype.slice.call(document.querySelectorAll('[data-nixmas-countdown]'));
+  if (nixmasEls.length) {
+    var NIXMAS_TARGET = Date.UTC(2027, 0, 1, 0, 0, 0);
+    function pad2(n) { return n < 10 ? '0' + n : String(n); }
+    function tickNixmas() {
+      var diff = NIXMAS_TARGET - Date.now();
+      var text;
+      if (diff <= 0) {
+        text = 'LIVE NOW · JAN 1';
+      } else {
+        var s = Math.floor(diff / 1000);
+        var d = Math.floor(s / 86400);
+        var h = Math.floor((s % 86400) / 3600);
+        var m = Math.floor((s % 3600) / 60);
+        var sec = s % 60;
+        text = pad2(d) + 'd ' + pad2(h) + 'h ' + pad2(m) + 'm ' + pad2(sec) + 's';
+      }
+      nixmasEls.forEach(function (el) { el.textContent = text; });
+    }
+    tickNixmas();
+    window.setInterval(tickNixmas, 1000);
+  }
+
   // ── the periodic table ───────────────────────────────────────────────
   var table = document.querySelector('.pt');
   var detail = document.querySelector('.pt-detail');
