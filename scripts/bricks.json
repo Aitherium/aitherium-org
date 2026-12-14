@@ -1,8 +1,8 @@
 {
  "_source": "scripts/gen_bricks_snapshot.py <- scripts/bricks_source.json (AitherOS/config/ecosystem.yaml), do not edit by hand",
- "measured": "2026-11-22",
- "source": "AitherOS/config/ecosystem.yaml (monorepo registry), generated 2026-11-23",
- "count": 98,
+ "measured": "2026-12-13",
+ "source": "AitherOS/config/ecosystem.yaml",
+ "count": 100,
  "bricks": [
   {
    "id": "awdk",
@@ -56,6 +56,7 @@
     "awdk",
     "awskills",
     "awsh",
+    "awcap",
     "gawbbonet"
    ],
    "repo_ok": true,
@@ -118,7 +119,7 @@
   {
    "id": "awdesk",
    "kind": "runtime",
-   "status": "public",
+   "status": "no-pages",
    "install": "see the repo -- Electron app (npm install && npx electron .)",
    "tagline": "Aither World Desk -- the desktop body of AitherOS Online: tray, avatars, decision cards, the Living Desktop as an overlay.",
    "instead_of_trusting": "that the agent is somewhere behind a browser tab",
@@ -136,8 +137,8 @@
     "awnode",
     "awtunnel"
    ],
-   "repo_ok": true,
-   "pages_ok": true
+   "repo_ok": false,
+   "pages_ok": false
   },
   {
    "id": "awnode",
@@ -149,8 +150,7 @@
    "you_check": "a local gateway routing to backends you chose",
    "pairs_with": [
     "awdk",
-    "aitherkvcache",
-    "awspaces"
+    "aitherkvcache"
    ],
    "repo_ok": true,
    "pages_ok": true
@@ -336,6 +336,24 @@
    "pages_ok": true
   },
   {
+   "id": "awpatch",
+   "kind": "tool",
+   "status": "unpublished",
+   "install": "not on PyPI yet (pending publish); builds in-tree (`pip install -e AitherOS/packages/awpatch`, tool pack `packs/awpatch`)",
+   "tagline": "Cryptographically verified security-patch delivery, approval-gated rollout, atomic rollback, and .awpack supply-chain packaging.",
+   "instead_of_trusting": "that an automated security patch is authentic, tested, and safe to deploy",
+   "you_check": "an awseal Ed25519 seal, RED->PATCH->GREEN exploit proof receipts, prod approval gate, and atomic rollback",
+   "pairs_with": [
+    "awseal",
+    "awpack",
+    "awdk",
+    "awdesk",
+    "awrise"
+   ],
+   "repo_ok": false,
+   "pages_ok": false
+  },
+  {
    "id": "awshare",
    "kind": "tool",
    "status": "public",
@@ -347,7 +365,25 @@
     "awseal",
     "awrecover",
     "awclassify",
-    "awrtifact"
+    "awrtifact",
+    "awspace"
+   ],
+   "repo_ok": true,
+   "pages_ok": true
+  },
+  {
+   "id": "awspace",
+   "kind": "tool",
+   "status": "public",
+   "install": "pip install awspace",
+   "tagline": "Turn any README.md or Space template into a GitHub Pages site and AitherSpaces org/profile card.",
+   "instead_of_trusting": "a hosted platform to own your org card and Space runtime",
+   "you_check": "a P-256 signed space.json served straight from your own GitHub Pages repo",
+   "pairs_with": [
+    "awgit",
+    "awseal",
+    "awshare",
+    "awtunnel"
    ],
    "repo_ok": true,
    "pages_ok": true
@@ -393,7 +429,9 @@
    "instead_of_trusting": "",
    "you_check": "",
    "pairs_with": [
-    "awdit"
+    "awdit",
+    "awscope",
+    "awgov"
    ],
    "repo_ok": true,
    "pages_ok": true
@@ -511,8 +549,8 @@
   {
    "id": "awcap",
    "kind": "tool",
-   "status": "planned",
-   "install": "not yet published; builds in-tree",
+   "status": "public",
+   "install": "pip install awcap",
    "tagline": "Describe a capability once; call it the same way from CLI, Python, MCP and relay.",
    "instead_of_trusting": "",
    "you_check": "",
@@ -524,14 +562,14 @@
     "awflow",
     "awgit"
    ],
-   "repo_ok": false,
-   "pages_ok": false
+   "repo_ok": true,
+   "pages_ok": true
   },
   {
    "id": "awexpress",
    "kind": "tool",
-   "status": "planned",
-   "install": "not yet published; builds in-tree",
+   "status": "public",
+   "install": "pip install awexpress",
    "tagline": "One expression pack of stickers, emoji, captions and sounds, compiled for every app.",
    "instead_of_trusting": "that a sticker made for one app still fits the next one's limits",
    "you_check": "every compiled file measured against that target's published limit, with a report",
@@ -544,14 +582,14 @@
     "awdk",
     "awrtifact"
    ],
-   "repo_ok": false,
-   "pages_ok": false
+   "repo_ok": true,
+   "pages_ok": true
   },
   {
    "id": "awscope",
    "kind": "tool",
-   "status": "planned",
-   "install": "not yet published; builds in-tree",
+   "status": "public",
+   "install": "pip install awscope",
    "tagline": "One scope graph for work and home, where crossing between them takes consent.",
    "instead_of_trusting": "",
    "you_check": "",
@@ -562,14 +600,14 @@
     "awseal",
     "awshare"
    ],
-   "repo_ok": false,
-   "pages_ok": false
+   "repo_ok": true,
+   "pages_ok": true
   },
   {
    "id": "awgather",
    "kind": "tool",
-   "status": "planned",
-   "install": "not yet published; builds in-tree",
+   "status": "public",
+   "install": "pip install awgather",
    "tagline": "Community events that live in your calendar and your Discord at once.",
    "instead_of_trusting": "",
    "you_check": "",
@@ -578,14 +616,14 @@
     "awrise",
     "awrelay"
    ],
-   "repo_ok": false,
-   "pages_ok": false
+   "repo_ok": true,
+   "pages_ok": true
   },
   {
    "id": "awplay",
    "kind": "tool",
-   "status": "planned",
-   "install": "not yet published; builds in-tree",
+   "status": "public",
+   "install": "pip install awplay",
    "tagline": "Stream a game from your own handheld or PC to your phone, over your own network.",
    "instead_of_trusting": "",
    "you_check": "",
@@ -594,15 +632,15 @@
     "awtunnel",
     "awnix"
    ],
-   "repo_ok": false,
-   "pages_ok": false
+   "repo_ok": true,
+   "pages_ok": true
   },
   {
    "id": "awnix",
    "kind": "base",
    "status": "public",
    "install": "podman build -t awnix:latest -f Containerfile .",
-   "tagline": "A Linux you can hand to an agent — immutable base, capabilities included.",
+   "tagline": "A Linux you can hand to an agent — immutable x86_64 & ARM64 (aarch64) base, capabilities included.",
    "instead_of_trusting": "that the box is what you left it as",
    "you_check": "an immutable image you built, with atomic rollback",
    "pairs_with": [
@@ -734,7 +772,7 @@
    "id": "awdiscord",
    "kind": "tool",
    "status": "public",
-   "install": "pip install git+https://github.com/Aitherium/awdiscord.git",
+   "install": "pip install awdiscord",
    "tagline": "Put any agent on Discord as a real bot, with an operator in the loop.",
    "instead_of_trusting": "a self-bot on someone's account, or a bot that acts without asking",
    "you_check": "slash commands, rate limits, and approval buttons only your operators can press",
@@ -743,7 +781,10 @@
     "awask",
     "awrelay",
     "awmail",
-    "awiam"
+    "awiam",
+    "awgather",
+    "awcrowd",
+    "awstream"
    ],
    "repo_ok": true,
    "pages_ok": true
@@ -751,22 +792,21 @@
   {
    "id": "awcrowd",
    "kind": "tool",
-   "status": "planned",
-   "install": "not yet published; builds in-tree",
+   "status": "public",
+   "install": "pip install awcrowd",
    "tagline": "Ask your crowd, keep every answer, and ask the answers a question.",
    "instead_of_trusting": "a poll count you cannot trace to a single vote",
    "you_check": "the cited responses behind every answer, with consent and withdrawal per person",
    "pairs_with": [
     "awdiscord",
-    "awdata",
     "awm",
     "awgraph",
     "AitherConnect",
     "awdk",
     "awask"
    ],
-   "repo_ok": false,
-   "pages_ok": false
+   "repo_ok": true,
+   "pages_ok": true
   },
   {
    "id": "mediaforge",
@@ -798,31 +838,11 @@
     "awdk",
     "awrelay",
     "awwall",
-    "awswarm"
+    "awswarm",
+    "awplay"
    ],
    "repo_ok": true,
    "pages_ok": true
-  },
-  {
-   "id": "awspaces",
-   "kind": "runtime",
-   "status": "planned",
-   "install": "planned -- no package yet",
-   "tagline": "A place, not a page: every human gets a Space -- a hand-made page, files and a companion agent that is theirs -- and Spaces link to Spaces. Early-2000s internet (Neocities, Newgrounds, Neopets, RuneScape) with local-first AI underneath.",
-   "instead_of_trusting": "",
-   "you_check": "",
-   "pairs_with": [
-    "awdk",
-    "awnode",
-    "awsprite",
-    "awshare",
-    "awstorage",
-    "awrelay",
-    "awnboard",
-    "awiam"
-   ],
-   "repo_ok": false,
-   "pages_ok": false
   },
   {
    "id": "awswarm",
@@ -839,24 +859,6 @@
    ],
    "repo_ok": true,
    "pages_ok": true
-  },
-  {
-   "id": "awcache",
-   "kind": "runtime",
-   "status": "planned",
-   "install": "builds in-tree -- not on PyPI yet; `pip install awcache` 404s today",
-   "tagline": "Let a second node skip its prefill because a first node already paid for it.",
-   "instead_of_trusting": "that every node must recompute the same prompt prefix from scratch",
-   "you_check": "a content-addressed prefix manifest, and the R2 + acceptance record on any cross-model map",
-   "pairs_with": [
-    "awnet",
-    "awnode",
-    "aitherkvcache",
-    "awrtifact",
-    "awswarm"
-   ],
-   "repo_ok": false,
-   "pages_ok": false
   },
   {
    "id": "awfind",
@@ -882,7 +884,7 @@
   {
    "id": "awindex",
    "kind": "tool",
-   "status": "unpublished",
+   "status": "public",
    "install": "pip install awindex",
    "tagline": "A curated, git-backed map of the internet — .aither keywords and trust you can check.",
    "instead_of_trusting": "a crawler's ranking, or a site that merely looks professional",
@@ -893,8 +895,8 @@
     "awbrowse",
     "awdk"
    ],
-   "repo_ok": false,
-   "pages_ok": false
+   "repo_ok": true,
+   "pages_ok": true
   },
   {
    "id": "awbrowse",
@@ -916,8 +918,8 @@
   {
    "id": "awprove",
    "kind": "tool",
-   "status": "unpublished",
-   "install": "builds in-tree -- not on PyPI yet; `pip install awprove` 404s today",
+   "status": "public",
+   "install": "pip install awprove",
    "tagline": "Drive a page as the real user, check what rendered, and get a test that goes red if it stops being true.",
    "instead_of_trusting": "that an HTTP 200 means the user can actually do the thing",
    "you_check": "the rendered page a real user sees -- and a self-test that fails the moment it stops being true",
@@ -926,16 +928,17 @@
     "awvision",
     "awscreen",
     "awdk",
-    "awsh"
+    "awsh",
+    "awbench"
    ],
-   "repo_ok": false,
-   "pages_ok": false
+   "repo_ok": true,
+   "pages_ok": true
   },
   {
    "id": "awdeck",
    "kind": "tool",
-   "status": "planned",
-   "install": "builds in-tree (pip install -e .); not on PyPI yet",
+   "status": "public",
+   "install": "pip install awdeck",
    "tagline": "An outline becomes a narrated video -- and the file says which voice really spoke it.",
    "instead_of_trusting": "that the narration came out of the voice you asked for",
    "you_check": "the .deck.json beside the mp4, naming the voice REQUESTED and the voice SERVED",
@@ -946,8 +949,8 @@
     "mediaforge",
     "awrtifact"
    ],
-   "repo_ok": false,
-   "pages_ok": false
+   "repo_ok": true,
+   "pages_ok": true
   },
   {
    "id": "awvoice",
@@ -992,8 +995,8 @@
   {
    "id": "awcams",
    "kind": "tool",
-   "status": "unpublished",
-   "install": "builds in-tree -- not on PyPI yet; `pip install awcams` 404s today",
+   "status": "public",
+   "install": "pip install awcams",
    "tagline": "Private camera recording and one-line event summaries, on storage you own.",
    "instead_of_trusting": "a camera vendor's cloud with every frame of your home",
    "you_check": "segments on your own disk, pruned on a cap you set, and an event list you can read",
@@ -1001,8 +1004,8 @@
     "awvision",
     "awnode"
    ],
-   "repo_ok": false,
-   "pages_ok": false
+   "repo_ok": true,
+   "pages_ok": true
   },
   {
    "id": "awscreen",
@@ -1109,8 +1112,8 @@
   {
    "id": "awasp",
    "kind": "runtime",
-   "status": "planned",
-   "install": "builds in-tree",
+   "status": "public",
+   "install": "git clone https://github.com/Aitherium/awasp",
    "tagline": "Stream a multi-gigabyte model onto a device that cannot hold it all at once.",
    "instead_of_trusting": "that a loader which works on a laptop will work on a phone",
    "you_check": "the peak bytes in flight, and a refusal issued before the first range GET",
@@ -1119,8 +1122,8 @@
     "awrtifact",
     "awkit"
    ],
-   "repo_ok": false,
-   "pages_ok": false
+   "repo_ok": true,
+   "pages_ok": true
   },
   {
    "id": "awknowledge",
@@ -1375,7 +1378,7 @@
    "id": "awpredict",
    "kind": "tool",
    "status": "public",
-   "install": "pip install git+https://github.com/Aitherium/awpredict.git",
+   "install": "pip install awpredict",
    "tagline": "Predict what your environment does next, and how surprised you were.",
    "instead_of_trusting": "a model because it trained without erroring",
    "you_check": "its prediction against a self-updating lookup, on the rows that are actually novel",
@@ -1424,34 +1427,16 @@
    "pages_ok": true
   },
   {
-   "id": "awlab",
-   "kind": "tool",
-   "status": "planned",
-   "install": "planned -- no package yet (AitherLab.py is 751 lines / 6 imports; the lift is the build)",
-   "tagline": "Run one experiment, keep the score, and let a loop decide against it.",
-   "instead_of_trusting": "that a change improved something because the diff looked right",
-   "you_check": "a leaderboard row with the score, the run that produced it, and the version it scored",
-   "pairs_with": [
-    "awevolve",
-    "awrise",
-    "awdk",
-    "awdata"
-   ],
-   "repo_ok": false,
-   "pages_ok": false
-  },
-  {
    "id": "awmine",
    "kind": "tool",
    "status": "public",
-   "install": "pip install git+https://github.com/Aitherium/awmine.git",
+   "install": "pip install awmine",
    "tagline": "Mine what your agents did -- outcomes, lessons and procedures out of the transcripts they left behind.",
    "instead_of_trusting": "that a session's lesson survived the session",
    "you_check": "a row per outcome, a candidate per lesson, and the transcript line each one came from",
    "pairs_with": [
     "awtoll",
     "awm",
-    "awdata",
     "awdecide",
     "awskills",
     "awrise"
@@ -1513,7 +1498,8 @@
     "awnet",
     "awtunnel",
     "awnode",
-    "awdk"
+    "awdk",
+    "awport"
    ],
    "repo_ok": true,
    "pages_ok": true
@@ -1554,47 +1540,6 @@
    ],
    "repo_ok": true,
    "pages_ok": true
-  },
-  {
-   "id": "awdata",
-   "kind": "corpus",
-   "status": "planned",
-   "install": "git clone https://github.com/Aitherium/awdata",
-   "tagline": "Open labelled corpora you can train and measure against, with the code that built them.",
-   "instead_of_trusting": "a benchmark someone else curated, on a domain that is not yours",
-   "you_check": "the corpus, its label prevalences, and the script that reproduces it",
-   "pairs_with": [
-    "awembed",
-    "awgraph",
-    "awfind",
-    "awgym",
-    "awknowledge"
-   ],
-   "repo_ok": false,
-   "pages_ok": false
-  },
-  {
-   "id": "awmod",
-   "kind": "tool",
-   "status": "planned",
-   "install": "planned -- no package yet",
-   "tagline": "Wire the agent harness you already use into a fleet you already run.",
-   "instead_of_trusting": "a bespoke integration per harness, written once and left to rot",
-   "you_check": "the adapter your harness actually loads, and the tools it lists",
-   "pairs_with": [
-    "awdk",
-    "awsh",
-    "awnet",
-    "awrelay",
-    "awm",
-    "awgraph",
-    "awembed",
-    "awrepl",
-    "awrecurse",
-    "awpredict"
-   ],
-   "repo_ok": false,
-   "pages_ok": false
   },
   {
    "id": "awlog",
@@ -1666,28 +1611,10 @@
     "awm",
     "awseal",
     "awshare",
-    "awresume",
     "awdesk"
    ],
    "repo_ok": true,
    "pages_ok": true
-  },
-  {
-   "id": "awresume",
-   "kind": "tool",
-   "status": "planned",
-   "install": "not published yet (pending a public repo)",
-   "tagline": "The coding sessions you had open, reopened after the reboot.",
-   "instead_of_trusting": "that you will remember which twelve terminals were open, and what each one was doing",
-   "you_check": "a snapshot taken before the machine went down, and a verdict on whether it went down cleanly",
-   "pairs_with": [
-    "awsettings",
-    "awsh",
-    "awrecover",
-    "awdk"
-   ],
-   "repo_ok": false,
-   "pages_ok": false
   },
   {
    "id": "awavatar",
@@ -1702,7 +1629,8 @@
     "awdk",
     "awsprite",
     "awrun",
-    "awdesk"
+    "awdesk",
+    "awexpress"
    ],
    "repo_ok": true,
    "pages_ok": true
@@ -1745,8 +1673,8 @@
   {
    "id": "awgov",
    "kind": "tool",
-   "status": "planned",
-   "install": "not yet published; builds in-tree",
+   "status": "public",
+   "install": "pip install awgov",
    "tagline": "One policy decision for every agent tool call -- allow, deny with the lane to use, or needs-owner.",
    "instead_of_trusting": "",
    "you_check": "",
@@ -1759,8 +1687,118 @@
     "awrun",
     "awrise"
    ],
+   "repo_ok": true,
+   "pages_ok": true
+  },
+  {
+   "id": "awbench",
+   "kind": "tool",
+   "status": "public",
+   "install": "pip install awbench",
+   "tagline": "A hard-oracle benchmark for a served model -- no LLM judge, and no comparison across different item sets.",
+   "instead_of_trusting": "a benchmark score graded by another model, or two numbers that came from different questions",
+   "you_check": "every item's oracle (an exact match, a set membership or an order), the item-set fingerprint and content digest both runs carry, and the smallest delta the run can detect",
+   "pairs_with": [
+    "awdk",
+    "awrun",
+    "awevolve"
+   ],
+   "repo_ok": true,
+   "pages_ok": true
+  },
+  {
+   "id": "awstream",
+   "kind": "tool",
+   "status": "public",
+   "install": "pip install awstream",
+   "tagline": "Dual-stream producer for YouTube Live and Discord Voice with OBS control and a live 1080p Browser Source HUD.",
+   "instead_of_trusting": "that OBS is on the right scene, your stream key is hidden, and viewers know what you are building",
+   "you_check": "live OBS WebSocket state, a localhost 1080p overlay serving current focus, sprint timer and Now Playing, and a timestamped highlight recap",
+   "pairs_with": [
+    "awdiscord",
+    "awvoice",
+    "awdk",
+    "awdesk"
+   ],
+   "repo_ok": true,
+   "pages_ok": true
+  },
+  {
+   "id": "awlert",
+   "kind": "tool",
+   "status": "public",
+   "install": "pip install awlert",
+   "tagline": "Tamper-evident, Ed25519-signed and AES-256-GCM encrypted lifecycle alerts for services, container updates and atomic OS transitions.",
+   "instead_of_trusting": "that a restarting container, failed unit or staged atomic OS image was noticed before something broke",
+   "you_check": "a hash-chained audit record, an Ed25519 signature over the full event payload, a sealed diagnostic bundle and live delivery receipts",
+   "pairs_with": [
+    "awdit",
+    "awseal",
+    "awshare",
+    "awtunnel",
+    "awrelay",
+    "awdiscord",
+    "awnix"
+   ],
+   "repo_ok": true,
+   "pages_ok": true
+  },
+  {
+   "id": "awport",
+   "kind": "tool",
+   "status": "public",
+   "install": "pip install awport",
+   "tagline": "Leased, firewall-gated, forward-secret encrypted TCP/UDP port forwarding across overlay meshes and untrusted hops.",
+   "instead_of_trusting": "a forgotten ssh -L tunnel, a stale container DNAT rule or an unguarded open port",
+   "you_check": "an Ed25519-signed TTL lease, a live listener and upstream reachability verdict, firewall allow/deny logs and an append-only audit trail",
+   "pairs_with": [
+    "awnet",
+    "awwall",
+    "awseal",
+    "awdit",
+    "awlert",
+    "awtunnel",
+    "awnix"
+   ],
+   "repo_ok": true,
+   "pages_ok": true
+  },
+  {
+   "id": "awboot",
+   "kind": "tool",
+   "status": "unpublished",
+   "install": "not on PyPI yet (pending publish); builds in-tree",
+   "tagline": "Verifiable PXE, iPXE, UEFI HTTP Boot, and in-place bootc bare-metal provisioning for x86_64 and aarch64 fleets.",
+   "instead_of_trusting": "a USB stick and hoping a bare-metal machine boots back onto your network",
+   "you_check": "a MAC-bound one-shot iPXE script, SHA-256 verified artifacts, a coexisting ProxyDHCP+TFTP+HTTP boot plane, and a greenboot ack that flips the host back to localboot",
+   "pairs_with": [
+    "awnix",
+    "awnet",
+    "awseal",
+    "awshare",
+    "awsettings"
+   ],
    "repo_ok": false,
    "pages_ok": false
+  },
+  {
+   "id": "awcode",
+   "kind": "runtime",
+   "status": "public",
+   "install": "git clone https://github.com/Aitherium/awcode",
+   "tagline": "Native Rust GPUI IDE for AitherOS, awnix & UprizeOS — wired to awrouter, Sovereign Fusion, and persistent agent sessions.",
+   "instead_of_trusting": "a heavy Electron editor locked to a cloud vendor's telemetry and paid autocomplete",
+   "you_check": "a native Rust GPUI binary running Open VSX extensions with local router priority headers, $0 sovereign fusion policy, and typed Six Pillars telemetry",
+   "pairs_with": [
+    "awrouter",
+    "awgit",
+    "awgraph",
+    "awsh",
+    "awdk",
+    "awnix"
+   ],
+   "repo_ok": true,
+   "pages_ok": true
   }
  ]
 }
