@@ -284,6 +284,7 @@ def _json_ld(path: str, title: str, desc: str) -> str:
 
 def head(title: str, desc: str, path: str, *, noindex: bool = False) -> str:
     url = _canonical_url(path)
+    base_line = '  <base href="/">\n' if path == "404.html" else ""
     robots_line = '  <meta name="robots" content="noindex">\n' if noindex else ""
     canon_line = "" if noindex else f'  <link rel="canonical" href="{url}">\n'
     ld_line = "" if noindex else f"{_json_ld(path, title, desc)}\n"
@@ -292,7 +293,7 @@ def head(title: str, desc: str, path: str, *, noindex: bool = False) -> str:
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{esc(title)}</title>
+{base_line}  <title>{esc(title)}</title>
   <meta name="description" content="{esc(desc)}">
 {robots_line}  <meta property="og:type" content="website">
   <meta property="og:site_name" content="Aitherium Foundation">
