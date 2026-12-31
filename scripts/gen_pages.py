@@ -1,35 +1,44 @@
 #!/usr/bin/env python3
-"""Emit the six aitherium.org pages from one source of copy + one brick snapshot.
+"""Emit all aitherium.org pages (and sitemap.xml) from one source of copy + one brick snapshot.
 
-    python scripts/gen_pages.py
+    python3 scripts/gen_pages.py
+    python3 scripts/stamp_assets.py
 
 There is still no build step at deploy time: the generated HTML is committed and
-served as-is. This script exists so the chrome (head, nav, footer) cannot drift
-across six files and so the periodic table is rendered from a DATED snapshot of
-the ecosystem registry (scripts/bricks.json) rather than typed by hand.
+served as-is (both on GitHub Pages and Cloudflare Workers Static Assets). This
+script is the single source of truth so shared chrome, the Jan 1 launch banner,
+SEO/JSON-LD metadata, and the 107-brick periodic table never drift across pages.
 
-Content rules (kept from the first site, still binding):
-  - every external link points at a surface that answered 200 when the snapshot
-    was taken; the monorepo gate check_org_site_links.py re-probes the live site
+Content rules (binding):
+  - every external link points at a surface that answered 200 when verified;
+    never emit denylisted hosts (docs., status., demo., irc. aitherium.com)
   - every number carries its date and its source
   - nothing here claims what the record does not show
+  - revenue figures never appear in public content
 """
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SNAP = json.loads((ROOT / "scripts" / "bricks.json").read_text(encoding="utf-8"))
 MEASURED = SNAP["measured"]
 BRICKS = SNAP["bricks"]
-#: The registry describes 98 bricks; only the `public` ones have a repo + docs page.
-#: Every count printed below picks the right one -- a "98 public" legend was false.
 PUBLIC_BRICKS = sum(1 for b in BRICKS if b.get("status") == "public")
+TOTAL_BRICKS = len(BRICKS)
 
+# Live measured counts (verified 2026-12-30)
+PUBLIC_REPOS = 165       # gh api orgs/Aitherium -> public_repos (2026-12-30)
+BLOG_POSTS = 421         # blog.aitherium.com archive index (2026-12-30)
+COUNT_DATE = "2026-12-30"
+
+SITE_ORIGIN = "https://aitherium.org"
 BLOG = "https://blog.aitherium.com"
 GH = "https://github.com/Aitherium"
-PAGES = "https://aitherium.github.io"
+HF = "https://huggingface.co/Aitherium"
+OSS = "https://oss.aitherium.org"
 # The credits (about.html#built-on) are read live from the registry's public copy;
 # nothing about them is typed into this file.
 BUILT_ON_SRC = "https://aitherium.com/ecosystem.json"
@@ -37,6 +46,30 @@ RELAY = "https://relay.aitherium.com"
 CONTACT = "mailto:foundation@aitherium.org"
 DISCORD_GUILD_ID = "1470279244113510466"
 DISCORD = "https://aitherium.com/discord/"
+OPENAW = "https://www.openaw.org/"
+OPENAW_SIGNUP = "https://www.openaw.org/auth/aitherium/start?screen_hint=signup"
+OPENAW_NIXMAS = "https://www.openaw.org/nixmas"
+EUSYRA = "https://eusyra.com/"
+EUSYRA_SHOP = "https://shop.eusyra.com/"
+A30 = "https://a30.sh/"
+AITHERIUM_IO = "https://aitherium.io/"
+LIVE_OS = "https://aitherium.com/os/"
+OPENCOPILOT = "https://opencopilot.dev/"
+FAIRIES = "https://fairies.space/"
+PARTNERS = "https://developer.aitherium.com/partners"
+WESYN = "https://wesyn.aitherium.com/"
+AIONYN = "https://aionyn.aitherium.com/"
+OS_URL = "https://aitherium.com/"
+
+SPONSOR = "https://github.com/sponsors/Aitherium"
+SPONSOR_PAGE = "https://aitherium.com/sponsor/"
+CODEX_PATH = f"{OSS}/awknowledge/path"
+PACE = "https://darioamodei.com/post/we-must-pace-the-frontier"
+TWO_FRONTIERS = "https://snscratchpad.com/posts/two-frontiers-of-intelligence/"
+LIVE_BENCH = "https://live.agentvs.ai/bench/"
+
+# Canonical Jan 1, 2027 launch timestamp (aligned with openaw.org/nixmas)
+LAUNCH_AT_ISO = "2027-01-01T16:00:00Z"
 
 DISCORD_WIDGET_HTML = f"""      <div class="discord-live" data-discord-widget="{DISCORD_GUILD_ID}">
         <div class="discord-live-main">
@@ -59,30 +92,30 @@ DISCORD_WIDGET_HTML = f"""      <div class="discord-live" data-discord-widget="{
         </div>
       </div>"""
 
-# The sibling domains, the same list aitherium.com renders
-# (.ELEMENT/BRAND_CENTER.yaml family_sites there). Names only: this site makes no
-# claim about what those sites say. Measured 2026-11-24; a domain that did not
-# answer is not listed (aionyn.com has no usable TLS certificate, so its link is
-# the subdomain that serves).
+# Sibling domains verified 200 OK (2026-12-30).
+# wesyn.org returned HTTP 525 (SSL handshake error), so we link wesyn.aitherium.com;
+# openaw.org/partners redirects to developer.aitherium.com/partners, so we link the destination directly.
 FAMILY_SITES = (
-    ("aitherium.org", "https://aitherium.org/"),
-    ("openaw.org", "https://www.openaw.org/"),
+    ("aitherium.com", "https://aitherium.com/"),
+    ("aitherium.com/os", LIVE_OS),
+    ("aitherium.io", AITHERIUM_IO),
+    ("aitherium.org", f"{SITE_ORIGIN}/"),
+    ("oss.aitherium.org", f"{OSS}/"),
+    ("openaw.org", OPENAW),
+    ("eusyra.com", EUSYRA),
+    ("a30.sh", A30),
+    ("opencopilot.dev", OPENCOPILOT),
+    ("fairies.space", FAIRIES),
     ("developer.aitherium.com", "https://developer.aitherium.com/"),
-    ("field partners", "https://www.openaw.org/partners"),
+    ("field partners", PARTNERS),
     ("discord fleet", "https://www.openaw.org/discord"),
     ("occupysaas", "https://www.openaw.org/s/occupysaas"),
     ("shadowbroker", "https://shadowbroker.aitherium.com/"),
-    ("wesyn.org", "https://wesyn.org/"),
-    ("aionyn", "https://aionyn.aitherium.com/"),
-    ("eusyra.com", "https://eusyra.com/"),
+    ("wesyn", WESYN),
+    ("aionyn", AIONYN),
 )
-SPONSOR = "https://github.com/sponsors/Aitherium"
-SPONSOR_PAGE = "https://aitherium.com/sponsor/"
-CODEX_PATH = f"{PAGES}/awknowledge/path"
-PACE = "https://darioamodei.com/post/we-must-pace-the-frontier"
-AIPCON = "https://www.investing.com/news/transcripts/palantir-at-aipcon-11-ai-shifts-from-talk-to-operations-93CH-4896825"
 
-# Two-letter element symbols. Hand-mapped so none collide.
+# Two-letter element symbols. Hand-mapped so none collide with Element 0 ("Ai") or each other.
 SYMBOLS = {
     "awnix": "Nx", "awdk": "Dk", "awnode": "Nd", "awdesk": "De", "awrun": "Ru", "awnet": "Nt",
     "awgym": "Gy", "awflow": "Fl", "awskills": "Sk", "awpack": "Pk", "awknowledge": "Kn",
@@ -90,22 +123,18 @@ SYMBOLS = {
     "awtoll": "Tl", "awseal": "Se", "awshare": "Sa", "awdit": "Di", "awbac": "Ba", "awiam": "Ia",
     "awtunnel": "Tu", "awnest": "Ne", "awnboard": "Nb", "awrecover": "Rc", "awstorage": "St",
     "awrelay": "Rl", "awask": "As", "awmail": "Ma", "awfind": "Fi", "awbrowse": "Br",
-    "gawbbonet": "Gb", "aitherkvcache": "Kv", "awrtifact": "Rt", "AitherConnect": "Ac",
+    "gawbbonet": "Gb", "aitherkvcache": "Kv", "awrtifact": "Rt", "awcopilot": "Cp",
     "awreason": "Re", "awrecurse": "Rr", "awprism": "Pr", "awrepl": "Rp", "awresearch": "Rs",
     "awfocus": "Fo", "awpredict": "Pd", "awsh": "Sh", "awkno": "Ko", "awembed": "Em",
     "awtax": "Tx", "awsettings": "Sg", "awavatar": "Av",
+    "awbrain": "Bn", "awcode": "Cd", "awmobile": "Mb", "awneuron": "Nr", "awxr": "Xr",
+    "awblackbox": "Bx", "awdiscourse": "Ds", "awmusic": "Mu", "awact": "Ct",
 }
 
 
 def _fill_symbols(bricks: list[dict]) -> None:
-    """Give every brick in the snapshot a UNIQUE two-letter symbol.
-
-    The map above is hand-picked for the original 49. A brick added to the
-    registry must render without a KeyError, so the remainder is derived
-    deterministically (first letter + next letter, then a-z) rather than
-    hand-edited -- the same rule as the periodic table itself.
-    """
-    used = set(SYMBOLS.values())
+    """Give every brick in the snapshot a UNIQUE two-letter symbol, never colliding with Element 0 'Ai'."""
+    used = {"Ai"} | set(SYMBOLS.values())
     for b in bricks:
         bid = b["id"]
         if bid in SYMBOLS:
@@ -114,10 +143,8 @@ def _fill_symbols(bricks: list[dict]) -> None:
         first = letters[0].upper() if letters else "B"
         alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
         candidates = [first + letters[i].upper() for i in range(1, min(len(letters), 6))]
-        # 52 one-letter tails, then every pair -- the first pass can exhaust a
-        # crowded initial (30 A-prefixed symbols were already taken on 2026-11-23).
         candidates += [first + c for c in alphabet]
-        candidates += [a + b for a in alphabet for b in alphabet]
+        candidates += [a + b_ch for a in alphabet for b_ch in alphabet]
         for sym in candidates:
             if sym not in used:
                 SYMBOLS[bid] = sym
@@ -136,36 +163,37 @@ def esc(s: object) -> str:
 
 # ── chrome ────────────────────────────────────────────────────────────────────
 
-# The chrome is the Aitherium family kit (kit/tokens.css, kit/frame.css,
-# kit/spotlight.js, vendored verbatim from the family kit; never hand-edit them):
-# the same menubar, window, About this OS panel and dock as every other surface
-# in the family. One accent, the triangle-eye mark as the only ornament.
-# The current Aither mark (the Iris cut of the Element mark, AitherOS #11707), copied
-# verbatim from the monorepo's brand kit into brand/: aither-icon.svg is the app icon
-# with its tile (favicon AND chrome: the bare glyph is unreadable at 18 px on the light theme), aither-mark.svg the glyph alone (dark fields). The triangle-eye
-# of 2026-08 is retired; never redraw the mark here, re-copy it.
 FAVICON = "brand/aither-icon.svg"
 TOUCH_ICON = "brand/aither-icon-192.png"
-OG_IMAGE = "https://aitherium.org/brand/aither-icon-512.png"
+OG_IMAGE = f"{SITE_ORIGIN}/brand/aither-icon-512.png"
 
 MARK = '<img class="fk-mark" src="brand/aither-icon.svg" alt="" aria-hidden="true">'
 
-OS_URL = "https://aitherium.com/"
-
 #: The family, as every surface's About this OS panel lists it.
 FAMILY = [
-    ("Aitherium", "the company", "https://aitherium.com/about", False),
-    ("AitherOS", "the OS", OS_URL, False),
-    ("awnix", "the base", f"{PAGES}/awnix/", True),
-    ("awdk", "the SDK", f"{PAGES}/awdk/", True),
-    ("awsh", "the shell", f"{PAGES}/awsh/", True),
-    ("aw* bricks", "the frameworks", f"{PAGES}/", True),
-    ("The Studio", "build apps, agents, workflows", "https://aitherium.com/studio", False),
+    ("Aitherium", "the lab & workspaces", OS_URL, False),
+    ("AitherOS", "the OS & architecture", AITHERIUM_IO, False),
+    ("Boot Live OS", "try in browser now", LIVE_OS, False),
+    ("openAW", "open access world · AGPL-3.0", OPENAW, False),
+    ("Eusyra Studio", "creative & world studio", EUSYRA, False),
+    ("a30.sh", "sovereign command & installers", A30, True),
+    ("awnix", "the base", f"{OSS}/awnix/", True),
+    ("awdk", "the SDK", f"{OSS}/awdk/", True),
+    ("awsh", "the shell", f"{OSS}/awsh/", True),
+    ("aw* bricks", f"{TOTAL_BRICKS} composable frameworks", f"{OSS}/", True),
 ]
 
 DOCK = [
-    ("bricks", f"{PAGES}/"), ("awdk", f"{PAGES}/awdk/"), ("awsh", f"{PAGES}/awsh/"),
-    ("awnix", f"{PAGES}/awnix/"), ("guide", f"{PAGES}/awknowledge/"), ("journal", f"{BLOG}/"),
+    ("aitheros", AITHERIUM_IO),
+    ("openaw", OPENAW),
+    ("eusyra", EUSYRA),
+    ("a30.sh", A30),
+    ("bricks", f"{OSS}/"),
+    ("awdk", f"{OSS}/awdk/"),
+    ("awsh", f"{OSS}/awsh/"),
+    ("awnix", f"{OSS}/awnix/"),
+    ("guide", f"{OSS}/awknowledge/"),
+    ("journal", f"{BLOG}/"),
 ]
 
 NAV = [
@@ -177,11 +205,8 @@ NAV = [
     ("news.html", "News"),
 ]
 
-
 # Light is the default appearance; dark is the visitor's explicit choice, never inferred
-# from prefers-color-scheme. This runs in <head>, after the stylesheets, so the stored
-# choice is on <html> before first paint (no dark flash) and theme-color is read from the
-# tokens rather than typed here. It must never contain a closing script tag.
+# from prefers-color-scheme. Runs in <head> after stylesheets so there is no dark flash.
 THEME_BOOT = """<script>(function(){var d=document.documentElement,t;try{t=localStorage.getItem('aitherium-theme')}catch(e){}
   d.setAttribute('data-theme',t==='dark'?'dark':'light');
   var m=document.createElement('meta');m.name='theme-color';
@@ -195,27 +220,96 @@ THEME_SWITCH = ('<button class="fk-theme" type="button" data-theme-toggle aria-p
                 '<path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9L13 13M3 13l1.1-1.1M11.9 4.1L13 3" '
                 'stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>')
 
+NIXMAS_BANNER = f"""<div class="nixmas-banner" id="nixmas-banner" role="region" aria-label="25 Days of Nixmas launch countdown" data-launch-at="{LAUNCH_AT_ISO}" data-launch-state="countdown">
+  <div class="nixmas-banner-inner">
+    <span class="nixmas-pill" data-nixmas-pill><span class="nixmas-dot" aria-hidden="true"></span><span data-nixmas-pill-text>25 DAYS OF NIXMAS</span></span>
+    <span class="nixmas-copy" data-nixmas-copy>HomeOS (Free) + openAW + Eusyra Studio launch Jan 1, 2027</span>
+    <span class="nixmas-timer" data-nixmas-countdown aria-live="off">JAN 1, 2027 · 16:00 UTC</span>
+    <a class="nixmas-cta" data-nixmas-cta href="{OPENAW_NIXMAS}" target="_blank" rel="noopener noreferrer">Open Calendar →</a>
+    <a class="nixmas-cta-live" data-nixmas-live-cta href="start.html" hidden>Start Now →</a>
+  </div>
+</div>"""
 
-def head(title: str, desc: str, path: str) -> str:
-    return f"""<!DOCTYPE html>
+
+def _canonical_url(path: str) -> str:
+    if path == "index.html":
+        return f"{SITE_ORIGIN}/"
+    return f"{SITE_ORIGIN}/{path}"
+
+
+def _json_ld(path: str, title: str, desc: str) -> str:
+    url = _canonical_url(path)
+    if path == "index.html":
+        payload = {
+            "@context": "https://schema.org",
+            "@graph": [
+                {
+                    "@type": "Organization",
+                    "@id": f"{SITE_ORIGIN}/#organization",
+                    "name": "Aitherium Foundation",
+                    "alternateName": "Aitherium",
+                    "slogan": "The Element of Creation",
+                    "url": f"{SITE_ORIGIN}/",
+                    "logo": OG_IMAGE,
+                    "sameAs": [
+                        GH,
+                        HF,
+                        OPENAW,
+                        EUSYRA,
+                        AITHERIUM_IO,
+                        BLOG,
+                    ],
+                },
+                {
+                    "@type": "WebSite",
+                    "@id": f"{SITE_ORIGIN}/#website",
+                    "url": f"{SITE_ORIGIN}/",
+                    "name": "Aitherium Foundation — The Element of Creation",
+                    "description": desc,
+                    "publisher": {"@id": f"{SITE_ORIGIN}/#organization"},
+                },
+            ],
+        }
+    else:
+        payload = {
+            "@context": "https://schema.org",
+            "@type": "WebPage",
+            "url": url,
+            "name": title,
+            "description": desc,
+            "isPartOf": {"@id": f"{SITE_ORIGIN}/#website"},
+        }
+    raw = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    return f'  <script type="application/ld+json">{raw}</script>'
+
+
+def head(title: str, desc: str, path: str, *, noindex: bool = False) -> str:
+    url = _canonical_url(path)
+    base_line = '  <base href="/">\n' if path == "404.html" else ""
+    robots_line = '  <meta name="robots" content="noindex">\n' if noindex else ""
+    canon_line = "" if noindex else f'  <link rel="canonical" href="{url}">\n'
+    ld_line = "" if noindex else f"\n{_json_ld(path, title, desc)}"
+    out = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{esc(title)}</title>
+{base_line}  <title>{esc(title)}</title>
   <meta name="description" content="{esc(desc)}">
-  <meta property="og:type" content="website">
+{robots_line}  <meta property="og:type" content="website">
   <meta property="og:site_name" content="Aitherium Foundation">
   <meta property="og:title" content="{esc(title)}">
   <meta property="og:description" content="{esc(desc)}">
-  <meta property="og:url" content="https://aitherium.org/{path}">
-  <link rel="canonical" href="https://aitherium.org/{path}">
-  <link rel="icon" href="{FAVICON}">
+  <meta property="og:url" content="{url}">
+{canon_line}  <link rel="icon" href="{FAVICON}">
   <link rel="icon" type="image/png" sizes="192x192" href="{TOUCH_ICON}">
   <link rel="apple-touch-icon" href="{TOUCH_ICON}">
   <meta property="og:image" content="{OG_IMAGE}">
+  <meta property="og:image:alt" content="Aitherium Foundation — The Element of Creation">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:image" content="{OG_IMAGE}">
+  <meta name="twitter:title" content="{esc(title)}">
+  <meta name="twitter:description" content="{esc(desc)}">
+  <meta name="twitter:image" content="{OG_IMAGE}">{ld_line}
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
   <link rel="stylesheet" href="kit/tokens.css">
   <link rel="stylesheet" href="kit/frame.css">
@@ -226,6 +320,9 @@ def head(title: str, desc: str, path: str) -> str:
 </head>
 <body>
 """
+    if path == "404.html":
+        out = re.sub(r'  <link rel="stylesheet" href="https?://[^"]+">\n', "", out)
+    return out
 
 
 def header(current: str) -> str:
@@ -233,10 +330,9 @@ def header(current: str) -> str:
     links = "".join(
         f'<a href="{href}"{here if href == current else ""}>{label}</a>'
         for href, label in NAV)
-    # "Sign on" is the Foundation's door into AitherOS Online; "ignite" is the family's one
-    # primary action (owner 2026-09-27: never "Enter").
     title = "index" if current == "index.html" else current.removesuffix(".html")
     return f"""<a class="fk-skip" href="#fk-main">Skip to content</a>
+{NIXMAS_BANNER}
 <header class="fk-menubar" role="banner">
   <a class="fk-brand" href="index.html" aria-label="Aitherium Foundation home">{MARK}<span class="fk-app">Foundation</span></a>
   <span class="fk-sp"></span>
@@ -246,11 +342,12 @@ def header(current: str) -> str:
   <time class="fk-clock" data-fk-clock></time>
   {THEME_SWITCH}
   <a class="fk-signon" href="{OS_URL}">Sign on</a>
-  <a class="fk-ignite" href="{OS_URL}">ignite <span aria-hidden="true">→</span></a>
+  <a class="fk-ignite fk-ignite-cta" href="{OPENAW_SIGNUP}">Start on openAW <span aria-hidden="true">→</span></a>
 </header>
 
 <main class="fk-window" id="fk-main">
   <div class="fk-titlebar"><span class="fk-title"><b>foundation</b> — /{title}</span></div>
+  <nav class="fk-subnav" aria-label="Foundation pages">{links}</nav>
   <div class="fk-body">
 """
 
@@ -269,27 +366,29 @@ def _about() -> str:
   <div class="fk-family">{family}</div>
   <p class="fk-colophon">the family: {family_sites}<br>
   the foundation: {pages} · <a href="{OS_URL}">sign on</a><br>
-  the world: <a href="{GH}" rel="noopener">github</a> · <a href="{PAGES}/awknowledge/" rel="noopener">the codex</a> ·
+  the world: <a href="{GH}" rel="noopener">github</a> · <a href="{HF}" rel="noopener">huggingface</a> · <a href="{OSS}/awknowledge/" rel="noopener">the codex</a> ·
   <a href="{RELAY}" rel="noopener">the rooms</a> · <a href="{DISCORD}" rel="noopener">the collective on discord</a> ·
-  <a href="https://wizzense.github.io/" rel="noopener">the builder · wizzense</a> · <a href="https://aitherium.com/trust/" rel="noopener">trust &amp; security</a> · <a href="{CONTACT}">contact</a><br>
-  © 2026 Aitherium Foundation · <a href="{GH}/aitherium-org" rel="noopener">this site is a public repo</a> ·
+  <a href="{AITHERIUM_IO}" rel="noopener">aitherium.io · OS stack</a> · <a href="https://aitherium.com/trust/" rel="noopener">trust &amp; security</a> · <a href="{CONTACT}">contact</a><br>
+  © 2026–2027 Aitherium Foundation · <a href="{GH}/aitherium-org" rel="noopener">this site is a public repo</a> ·
   no hyperscale · your hardware · your weights · your agents</p>
 </footer>"""
 
 
 def _dock() -> str:
     tiles = "".join(f'<a href="{href}">{label}</a>' for label, href in DOCK)
-    return (f'<nav class="fk-dock" aria-label="The family"><a href="{OS_URL}" aria-label="AitherOS">'
+    return (f'<nav class="fk-dock" aria-label="The family"><a href="{OS_URL}" aria-label="Aitherium">'
             f'{MARK}</a><span class="fk-sep" aria-hidden="true"></span>{tiles}</nav>')
 
 
 def _index() -> str:
-    import json as _json
     items = [{"t": label, "h": href, "k": "foundation", "d": ""} for href, label in NAV]
     items.append({"t": "Sign on", "h": OS_URL, "k": "foundation", "d": "AitherOS Online"})
+    items.append({"t": "25 Days of Nixmas", "h": OPENAW_NIXMAS, "k": "launch", "d": "Jan 1, 2027 launch calendar"})
     items += [{"t": n, "h": h, "k": "family", "d": r} for n, r, h, _ in FAMILY]
+    items.append({"t": "OpenCopilot", "h": OPENCOPILOT, "k": "family", "d": "local + BYOK coding harness"})
+    items.append({"t": "FAIRIES", "h": FAIRIES, "k": "family", "d": "distributed multi-GPU HPC cluster"})
     items.append({"t": "journal", "h": f"{BLOG}/", "k": "family", "d": "how it is built"})
-    data = _json.dumps(items, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    data = json.dumps(items, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     return f'<script type="application/json" id="fk-index">{data}</script>'
 
 
@@ -307,8 +406,8 @@ def footer() -> str:
 """
 
 
-def page(path: str, title: str, desc: str, body: str) -> None:
-    html = head(title, desc, path) + header(path) + body + footer()
+def page(path: str, title: str, desc: str, body: str, *, noindex: bool = False) -> None:
+    html = head(title, desc, path, noindex=noindex) + header(path) + body + footer()
     (ROOT / path).write_text(html, encoding="utf-8", newline="\n")
     print(f"wrote {path} ({len(html):,} bytes)")
 
@@ -332,29 +431,49 @@ AI_CARD = """<div class="hero-card" aria-hidden="true">
 
 def periodic_table() -> str:
     bricks = sorted(BRICKS, key=lambda b: (KIND_ORDER.get(b["kind"], 9), b["id"].lower()))
-    # Aitherium is Element 0 — the element that precedes all creation (.ELEMENT/STYLE_GUIDE.md;
-    # owner ruling 2026-09-13 over brand.yaml's 47). The bricks are numbered 1..N after it.
+    # Aitherium is Element 0 — the element that precedes all creation (owner ruling 2026-09-13).
+    # The bricks are numbered 1..N after it.
     cells = ['      <li><a class="el ai" href="index.html" aria-label="Aitherium, element 0">'
              '<span class="no">0</span><span class="sy">Ai</span><span class="nm">aitherium</span></a></li>']
     for n, b in enumerate(bricks, start=1):
         sy = SYMBOLS[b["id"]]
-        repo = f"{GH}/{b['id']}"
-        docs = f"{PAGES}/{b['id']}/" if b.get("pages_ok") else ""
+        status = str(b.get("status") or "public")
+        merged_into = b.get("merged_into")
+        if b.get("repo_ok"):
+            repo = f"{GH}/{b['id']}"
+            href = repo
+            docs = f"{OSS}/{b['id']}/" if b.get("pages_ok") else ""
+            status_label = "public"
+            rel_attr = ' rel="noopener"'
+        elif merged_into:
+            repo = f"{GH}/{merged_into}"
+            href = repo
+            docs = f"{OSS}/{merged_into}/"
+            status_label = f"merged into {merged_into}"
+            rel_attr = ' rel="noopener"'
+        else:
+            # Non-public bricks have no standalone public GitHub repo yet: never emit a 404 link.
+            repo = ""
+            href = "#pt-detail"
+            docs = ""
+            status_label = status
+            rel_attr = ""
         on = " on" if b["id"] == "awnix" else ""
         cells.append(
-            f'      <li><a class="el{on}" href="{repo}" rel="noopener" data-kind="{esc(b["kind"])}" '
-            f'data-id="{esc(b["id"])}" data-sy="{sy}" data-tagline="{esc(b.get("tagline"))}" '
-            f'data-install="{esc(b.get("install"))}" data-repo="{repo}" data-docs="{docs}" '
+            f'      <li><a class="el{on}" href="{href}"{rel_attr} data-kind="{esc(b["kind"])}" '
+            f'data-id="{esc(b["id"])}" data-sy="{sy}" data-status="{esc(status_label)}" '
+            f'data-tagline="{esc(b.get("tagline"))}" data-install="{esc(b.get("install"))}" '
+            f'data-repo="{repo}" data-docs="{docs}" '
             f'data-trust="{esc(b.get("instead_of_trusting"))}" data-check="{esc(b.get("you_check"))}">'
             f'<span class="no">{n}</span><span class="sy">{sy}</span><span class="nm">{esc(b["id"])}</span></a></li>'
         )
     first = next(b for b in bricks if b["id"] == "awnix")
-    detail = f"""    <div class="pt-detail" aria-live="polite">
+    detail = f"""    <div class="pt-detail" id="pt-detail" tabindex="-1" aria-live="polite">
       <div>
         <div class="hd"><span class="sy">{SYMBOLS['awnix']}</span><span class="nm">awnix</span><span class="kd">base</span></div>
         <p class="tx">{esc(first.get('tagline'))}</p>
-        <div class="how">{esc(first.get('install'))}</div>
-        <div class="links"><a href="{GH}/awnix" rel="noopener">source ↗</a><a href="{PAGES}/awnix/" rel="noopener">docs ↗</a></div>
+        <div class="term"><span class="p">$ </span>{esc(first.get('install'))}</div>
+        <div class="links"><a href="{GH}/awnix" rel="noopener">source ↗</a><a href="{OSS}/awnix/" rel="noopener">docs ↗</a></div>
       </div>
       <div>
         <span class="tv trust">instead of trusting</span><p>{esc(first.get('instead_of_trusting'))}</p>
@@ -366,7 +485,7 @@ def periodic_table() -> str:
       <span style="--k:var(--cyan)">runtime</span>
       <span style="--k:var(--tx)">corpus</span>
       <span style="--k:var(--tx-2)">tool</span>
-      <span style="--k:var(--tx-dim)">{PUBLIC_BRICKS} public · {len(bricks)} registered · measured {MEASURED}</span>
+      <span style="--k:var(--tx-dim)">{PUBLIC_BRICKS} public · {TOTAL_BRICKS} registered · measured {MEASURED}</span>
     </div>
     <ul class="pt">
 {chr(10).join(cells)}
@@ -375,15 +494,17 @@ def periodic_table() -> str:
 
 
 RECEIPTS = [
+    ("4.4 MB", "C/CUDA core", "<strong>awzeal-core</strong> (GNU AGPLv3): zero PyTorch, zero llama.cpp. Readable C and CUDA kernels unifying ternary LLM decode, Q8_0 vision, MRL-64 embeddings, and Whisper in one CUDA context, verifiable locally in two commands.", "awzeal-core, 2026-12-02", f"{GH}/awzeal-core"),
+    ("+13.14", "pts · 3.5–7× faster", "<strong>1-bit AitherZeal-35B</strong> (8.81 GiB GPU, 60–121 tok/s single-agent on DGX Spark GB10, 148–179 tok/s on RTX 5090) beat 4-bit Qwen4-35B-A3B (21.17 GiB, 17.3 tok/s) on the same 345-task suite on identical silicon — and pairing both in <strong>AitherOS Fusion</strong> cuts hybrid coding spend to $0.63/task ($0/mo local). Production fleet now runs <code>aitherzeal-35b-v3</code> (1M ctx).", "2026-12-06", f"{BLOG}/blog/aitherzeal-1bit-vs-qwen4-4bit-dgx-spark-and-fusion-coding"),
+    ("96.1%", "on 1/7th calls", "<strong>awdecide</strong> puts any decision model behind an outcome loop (ask, act, resolve): lifts a coin flip to 92.5% and a 72.5% decider to 96.1% while cutting model calls from 400 to 55. Identical resolved decisions cost zero model calls.", "2026-09-21", f"{BLOG}/blog/seven-deciders-in-a-week-the-model-was-never-the-product"),
+    ("20.42", "tok/s @ 256K", "27B ternary weights on NVIDIA <strong>DGX Spark (GB10)</strong> in 8.54 GiB zero-copy unified RAM (39.2 ms cold load) — 1.80× faster and 9.56 GiB lighter than llama.cpp (11.34 tok/s, 18.1 GiB) via 1.58-bit TurboQuant KV.", "2026-11-29", f"{BLOG}/blog/awzeal-blackwell-cuda-zero-copy-spark-5090"),
+    ("53×", "faster vision", "Native CUDA vision on one <strong>RTX 5090</strong>: 433.2 ms end-to-end and 70.74 tok/s batch=1 decode (vs 22,923 ms / 10.94 tok/s), freeing 11.5–14 GiB of VRAM via resident Q8_0 ViT.", "2026-12-01", f"{BLOG}/blog/awzeal-memory-and-performance-ledger"),
+    ("100", "Linux 7 kernels", "One hundred live <strong>Linux 7.3.4+ (aarch64) kernels</strong> booted simultaneously inside one Chromium browser tab via WebAssembly JSPI in 890.8 MB total delta RAM (8.91 MB/kernel).", "2026-11-29", f"{BLOG}/blog/awzeal-blackwell-cuda-zero-copy-spark-5090"),
     ("23.6", "tok/s", "A <strong>284-billion-parameter</strong> mixture-of-experts model served across three machines on a 1 GbE home network. Transport was 1–2% of per-token cost; the field's reflex to blame the network was measured and falsified.", "AitherNet report, 2026-08", f"{BLOG}/blog/one-model-two-machines-distributed-inference-on-hardware-we-own"),
-    ("2", "machines", "A 27B model with its layers <strong>split across a gaming GPU and an idle ARM box</strong>, passing activations over the same network your printer uses. It answered correctly.", "2026-07-24", f"{BLOG}/blog/one-model-two-machines-distributed-inference-on-hardware-we-own"),
     ("969", "seconds", "A fresh cloud box became a <strong>self-registered, AI-capable CI runner</strong> on awnix: built from source, secrets shredded at boot, no password anywhere.", "awnix, 2026-08", f"{GH}/awnix"),
-    ("236 MB", "→ 3.6 GB", "Bonsai brains that run in an <strong>unmodified browser</strong> on the visitor's own GPU, four sizes, chosen by the device. No install, no account, no terminal.", "aitherium.com, 2026-08", "https://aitherium.com/"),
-    ("28.9M", "params", "A language model running on an <strong>$8 microcontroller</strong>. That is the floor of the edge role: a node too small to hold an expert can still route, sense and draft.", "AitherNet report, 2026-08", f"{GH}"),
-    ("36M", "lines / 10 mo", "The software factory, measured: every repo, deduped by root commit, author-filtered, lockfiles and vendored code stripped. The instrument ships in the repo with a self-test.", "2026-08-14", f"{BLOG}/blog/i-measured-my-software-factory-36-million-lines-in-10-months"),
-    ("27,939", "prompts", "The operator doctrine is <strong>mined from 3,183 real sessions over 210 days</strong>, re-measured on held-out data, and published as an installable pack rather than a blog post about being smart.", "awknowledge", f"{PAGES}/awknowledge/"),
-    (str(len(BRICKS)), "documented bricks", "Of 91 registered. Each installs on its own, runs offline, needs no account. Every repo and docs page above answered 200 the day this was written.", f"registry, {MEASURED}", f"{GH}"),
-    ("321", "published posts", "Field reports, doctrine and corrections, in the order they happened. The blog is the record; this site points at it.", "counted 2026-10-27", BLOG),
+    ("27,939", "prompts", "The operator doctrine is <strong>mined from 3,183 real sessions over 210 days</strong>, re-measured on held-out data, and published as an installable pack rather than a blog post about being smart.", "awknowledge", f"{OSS}/awknowledge/"),
+    (str(PUBLIC_REPOS), "public repos", f"{PUBLIC_BRICKS} public bricks with docs out of {TOTAL_BRICKS} registered, plus awzeal-core, openaw, eusyra, opencopilot, and standalone tools. Each installs on its own, runs offline, and needs no account.", f"GitHub, {COUNT_DATE}", GH),
+    (str(BLOG_POSTS), "published posts", "Field reports, kernel benchmarks, doctrine and corrections, in the order they happened. The blog is the record; this site points at it.", f"counted {COUNT_DATE}", BLOG),
 ]
 
 
@@ -404,22 +525,74 @@ INDEX = f"""  <section class="hero">
       <div>
         <p class="eyebrow">Aitherium Foundation <span class="sep">·</span> Ai <span class="sep">·</span> 0 <span class="sep">·</span> The Element of Creation</p>
         <h1>Every AI company could stop training models today. <strong>We think they&nbsp;should.</strong></h1>
-        <p class="lede">The intelligence we already have is enough. The problem was never intelligence; it was
-        the poverty of the environment around it. The industry is running a race with no finish line,
-        bigger models, denser datacenters, infinite scale, and the freight train is pointed at a
-        society that was never asked. <strong>We do not believe in infinite scaling. So we stopped
-        chasing the bigger brain and built the body</strong>: an operating system for agents that
-        runs on hardware you own, in the open, with the foundation running on it first.</p>
+        <p class="lede">The intelligence we already have is enough. We build the <strong>open operating
+        system, open weights, and {TOTAL_BRICKS} composable <code>aw*</code> bricks</strong>
+        (<code>awnix × awsh × awdk + Aitherium</code>) so your apps, team workspace, and AI agents run
+        on hardware you own — with zero cloud rent and zero per-seat SaaS tax, scaling from a phone or
+        laptop to a <a href="{FAIRIES}" rel="noopener">FAIRIES HPC cluster</a>.</p>
         <div class="actions">
-          <a class="btn btn-primary" href="start.html">Start building, on your phone</a>
-          <a class="btn" href="about.html">Read the thesis</a>
+          <a class="btn btn-cta" href="start.html">Install Free Local Stack →</a>
+          <a class="btn" href="{OPENAW}" rel="noopener">Explore openAW</a>
+          <a class="btn" href="{EUSYRA}" rel="noopener">Eusyra Studio</a>
+          <a class="btn" href="about.html">Read the Thesis</a>
         </div>
         <div class="install">
-          <div class="term-title">A real model on the phone in your pocket, or the laptop with no GPU</div>
-          <div class="term"><span class="p">$ </span>curl -fsSL https://aitherium.com/phone.sh | bash <span class="c"># Android · Termux</span><br><span class="p">$ </span>pip install awdk <span class="c">&amp;&amp;</span> adk quickstart-local <span class="c"># any laptop, no GPU</span></div>
+          <div class="term-title">Install Aither (awsh + OpenCopilot) on Linux, macOS, Windows, or Android</div>
+          <div class="term"><span class="p">$ </span>curl -fsSL https://a30.sh/awsh | sh <span class="c"># Linux · macOS · WSL2</span><br><span class="p">$ </span>brew tap aitherium/tap &amp;&amp; brew install awdk <span class="c"># Homebrew (macOS / Linux)</span><br><span class="p">&gt; </span>irm a30.run/awsh | iex <span class="c"># Windows PowerShell</span><br><span class="p">$ </span>curl -fsSL https://aitherium.com/phone.sh | bash <span class="c"># Android · Termux</span></div>
         </div>
       </div>
       {AI_CARD}
+    </div>
+  </section>
+
+  <section class="tight" id="launch">
+    <div class="container">
+      <div class="section-head">
+        <div class="num"><b>JAN 1</b>2027 launch</div>
+        <div>
+          <h2>Three sovereign surfaces, one owned&nbsp;stack.</h2>
+          <p>Start locally with the OS and {TOTAL_BRICKS} open bricks, collaborate in openAW, or
+          produce film, audio, and 3D worlds in Eusyra Studio — all backed by your own hardware and
+          one passkey identity.</p>
+        </div>
+      </div>
+      <div class="paths">
+        <div class="path">
+          <span class="k">01 · Sovereign AI OS</span>
+          <h3>AitherOS &amp; HomeOS</h3>
+          <p>Immutable local-first AI operating system (<code>awnix × awsh × awdk</code>), bare-metal
+          <code>awzeal-core</code> inference (<code>aitherzeal-35b-v3</code>, <code>bonsai2.5-27b</code>),
+          and {PUBLIC_BRICKS} public <code>aw*</code> bricks ({TOTAL_BRICKS} registered).</p>
+          <div class="path-links">
+            <a href="{AITHERIUM_IO}" rel="noopener">aitherium.io ↗</a>
+            <a href="{LIVE_OS}" rel="noopener">Live OS ↗</a>
+            <a href="{A30}" rel="noopener">a30.sh ↗</a>
+            <a href="start.html">Install guide →</a>
+          </div>
+        </div>
+        <div class="path">
+          <span class="k">02 · Open Access World · AGPL-3.0</span>
+          <h3>openAW</h3>
+          <p>Self-hostable community &amp; developer hub: Spaces, Chat, Docs/Wiki, Aionyn passkey
+          SSO, Dev Workspaces, and the 25 Days of Nixmas launch calendar.</p>
+          <div class="path-links">
+            <a href="{OPENAW}" rel="noopener">openaw.org ↗</a>
+            <a href="{OPENAW_NIXMAS}" rel="noopener">Nixmas ↗</a>
+            <a href="{GH}/openaw" rel="noopener">GitHub ↗</a>
+          </div>
+        </div>
+        <div class="path">
+          <span class="k">03 · Creative &amp; World Studio</span>
+          <h3>Eusyra Studio</h3>
+          <p>Film, music, 3D DarkMatter worlds, and VRM avatars built on open tooling with local or
+          BYOK models — zero cloud lock-in, full ownership of your creations.</p>
+          <div class="path-links">
+            <a href="{EUSYRA}" rel="noopener">eusyra.com ↗</a>
+            <a href="{EUSYRA_SHOP}" rel="noopener">Content packs ↗</a>
+            <a href="{GH}/eusyra" rel="noopener">GitHub ↗</a>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -495,10 +668,13 @@ INDEX = f"""  <section class="hero">
             rest of us rent from the tap.</p>
             <p>In September 2026 the frontier labs began saying the first half themselves:
             <a href="{PACE}" rel="noopener">"We must pace the frontier"</a>, with the others
-            agreeing within the hour. We said stop in August. The difference is who gets to keep
-            running while everyone else paces. <strong>Slowing the frontier is only safe if the
-            floor is owned</strong>: open weights, open code, on hardware that answers to the person
-            who bought it.</p>
+            agreeing within the hour. In December 2026 Microsoft's CEO conceded the rest:
+            <a href="{TWO_FRONTIERS}" rel="noopener">a datacenter full of geniuses is "a railroad to
+            nowhere"</a> without decision engines, multi-model routing, and model substitutability —
+            and then concluded "we need to do both." We said stop in August. The difference is who
+            gets to keep running while everyone else paces. <strong>Slowing the frontier is only safe
+            if the floor is owned</strong>: open weights, open code, on hardware that answers to the
+            person who bought it.</p>
           </div>
         </li>
         <li>
@@ -630,11 +806,39 @@ INDEX = f"""  <section class="hero">
             <tr><td>Own the means of production</td><td class="old">a closed platform, sold per deployment to governments and the largest enterprises</td><td class="new">the same architecture as open code: pip install, on the machine in a print shop's back room</td></tr>
             <tr><td>Fine-tuned open models beat the frontier at a fraction of the cost</td><td class="old">a case study on a slide</td><td class="new">the only moat is time: scheduled retraining on hardware you own, in the open, behind fail-closed gates</td></tr>
             <tr><td>Hermetically sealed, no internet, every flow permissioned</td><td class="old">their operators, their network, their terms</td><td class="new">the sovereign appliance: zero open ports, boots with the cable unplugged, tenancy fails closed, agents own their box</td></tr>
-            <tr><td>The model is a commodity; the value moves up the stack</td><td class="old">so pay for the stack</td><td class="new">so the stack is the commons: {len(BRICKS)} documented bricks, each useful to a stranger alone</td></tr>
+            <tr><td>The model is a commodity; the value moves up the stack</td><td class="old">so pay for the stack</td><td class="new">so the stack is the commons: {TOTAL_BRICKS} registered bricks ({PUBLIC_BRICKS} public), each useful to a stranger alone</td></tr>
             <tr><td>Someone should build a profiler for the harness</td><td class="old">someone should</td><td class="new">awtoll: what every tool call costs you in context, measured from your own transcripts</td></tr>
             <tr><td>Who gets it</td><td class="old">the customers who can afford Palantir</td><td class="new">the operator with a laptop, and the businesses in their town</td></tr>
           </tbody>
           <tfoot><tr><td colspan="3">Their claims: Palantir AIPCon 11, 2026-09. Ours: <a href="index.html#receipts">the receipts</a>, <a href="transparency.html#deployed">deployed versus specified</a>, and <a href="{GH}/awtoll" rel="noopener">awtoll</a>.</td></tr></tfoot>
+        </table>
+      </div></div>
+
+      <div class="section-head" style="margin-top:72px" id="second-frontier">
+        <div class="num"><b>§02c</b>the second frontier</div>
+        <div>
+          <h2>The second frontier, without the&nbsp;landlord.</h2>
+          <p>In December 2026 Microsoft's CEO published <a href="{TWO_FRONTIERS}" rel="noopener">"The Two
+          Frontiers of Intelligence"</a>, arguing that everyday tasks are saturated, a datacenter full of
+          geniuses is a railroad to nowhere, and competitive advantage belongs to the system around the
+          models: decision engines, multi-model Fusion, automatic effort routing, domain traces, and
+          model substitutability. He is right on the architecture. Here is the half his sovereignty test
+          leaves out.</p>
+        </div>
+      </div>
+      <div class="ledger-wrap"><div class="ledger">
+        <table>
+          <thead><tr><th>The claim</th><th>Microsoft's version</th><th>Ours</th></tr></thead>
+          <tbody>
+            <tr><td>Build the system around the models ("second frontier")</td><td class="old">"We need to do both" — keep building hyperscale datacenters alongside enterprise cloud orchestration</td><td class="new"><a href="{BLOG}/blog/the-brain-is-a-plug" rel="noopener">The brain is a plug; we built the body</a> (2026-03-26) — an open OS on hardware you own, zero hyperscale required</td></tr>
+            <tr><td>Decision engines before LLMs</td><td class="old">classifiers that choose when to invoke intelligence and how much</td><td class="new"><a href="{GH}/awdecide" rel="noopener">awdecide</a> (2026-09-21): any decider behind an outcome loop lifts a coin flip to 92.5% and a 72.5% decider to 96.1% on 1/7th the calls; repeat resolved decisions cost zero model calls</td></tr>
+            <tr><td>Multi-model coding orchestration ("Fusion")</td><td class="old">GitHub Copilot Fusion — closed SaaS orchestration on metered cloud</td><td class="new"><a href="{BLOG}/blog/aitherzeal-1bit-vs-qwen4-4bit-dgx-spark-and-fusion-coding" rel="noopener">AitherOS Fusion</a> + <a href="{GH}/opencopilot" rel="noopener">OpenCopilot</a> (2026-12-06): 1-bit AitherZeal-35B (8.81 GiB, 60–121 tok/s GB10 / 148–179 tok/s 5090; now <code>aitherzeal-35b-v3</code>) beside 4-bit Qwen4-35B-A3B on one desk box; $0.63/task hybrid, $0/month local</td></tr>
+            <tr><td>Route by difficulty; retire manual effort pickers</td><td class="old">"I now mostly choose effort level (which will be the next to go!)"</td><td class="new"><a href="{GH}/awdk" rel="noopener">awdk</a> + <a href="{GH}/awrouter" rel="noopener">awrouter</a> (2026-04-13): automatic effort scaling (L1–L10); desk-GPU digging cuts frontier context to <a href="{BLOG}/blog/frontier-tokens-are-for-deciding" rel="noopener">one-third</a> (2026-10-26); &gt;80% of calls stay local</td></tr>
+            <tr><td>Tune open-weight models on your own traces</td><td class="old">Unilever enterprise engagement with Microsoft</td><td class="new"><a href="{BLOG}/blog/the-only-moat-is-time" rel="noopener">The only moat is time</a> (2026-06-13): local ternary KL-QAT (+13.14 pts over 4-bit Qwen4 on 345 tasks), <a href="{GH}/awmine" rel="noopener">awmine</a>, and <a href="{OSS}/awknowledge/" rel="noopener">awknowledge</a> (27,939 prompts)</td></tr>
+            <tr><td>Jevons paradox ("efficiency becomes growth")</td><td class="old">more enterprise cloud consumption</td><td class="new"><a href="{BLOG}/blog/you-wont-be-replaced-youll-become-an-operator" rel="noopener">The operator economy</a> (2026-03-05): 33 million small businesses served by local operators running owned boxes in back rooms</td></tr>
+            <tr><td>The sovereignty test</td><td class="old">"Substitute any model" — while staying inside a rented cloud</td><td class="new">substitute the model <em>and</em> own the hardware <em>and</em> own the OS: awnix, <a href="{GH}/awzeal-core" rel="noopener">awzeal-core</a> (AGPLv3), awdk, and <a href="{OPENAW}" rel="noopener">openAW</a></td></tr>
+          </tbody>
+          <tfoot><tr><td colspan="3">Their essay: <a href="{TWO_FRONTIERS}" rel="noopener">Satya Nadella, "The Two Frontiers of Intelligence", 2026-12-06</a>. Our full receipt ledger: <a href="{BLOG}/blog/satya-nadella-found-the-second-frontier-we-built-the-body" rel="noopener">Satya Nadella Found the Second Frontier. We Built the Body Nine Months Ago ↗</a> and <a href="{LIVE_BENCH}" rel="noopener">live benchmarks ↗</a>.</td></tr></tfoot>
         </table>
       </div></div>
     </div>
@@ -647,9 +851,9 @@ INDEX = f"""  <section class="hero">
         <div>
           <h2>The periodic table of the Aither&nbsp;World.</h2>
           <p>An operating system for agents: a Linux you can hand to one, the runtimes it works in,
-          and the tools it works with. Every brick installs on its own, runs offline, and needs no
+          and the tools it works with. Every public brick installs on its own, runs offline, and needs no
           account. Every one replaces something you would otherwise have to <em>trust</em> with
-          something you can <em>check</em>. Hover a cell.</p>
+          something you can <em>check</em>. Hover or focus a cell.</p>
         </div>
       </div>
 {periodic_table()}
@@ -787,18 +991,19 @@ INDEX = f"""  <section class="hero">
         <table>
           <thead><tr><th>You have</th><th>What runs</th><th>Proof</th><th></th></tr></thead>
           <tbody>
-            <tr><td>A phone (Android)</td><td>Bonsai 1.7B to 27B on the CPU, 1-bit, sized from your RAM. Your phone's browser then talks to it over loopback; every reply is generated on the device.</td><td class="st live"><a href="{BLOG}/blog/a-ternary-llm-on-a-pixel-from-one-pasted-line" rel="noopener">a Pixel · 2026-07-27</a> · phone.sh 2026-09-13</td><td><a href="start.html#phone">step 01 ↗</a></td></tr>
-            <tr><td>A laptop, no GPU</td><td>The open 8B orchestrator on plain llama.cpp, or Bonsai-27B 1-bit in 3.8 GB. Offline. Unplug the network and it still answers.</td><td class="st live">awdk quickstart-local</td><td><a href="start.html#laptop">step 02 ↗</a></td></tr>
-            <tr><td>A desktop with a GPU</td><td>In the browser tab through WebGPU, four sizes from 236 MB to 3.6 GB; or vLLM on any 6 GB card.</td><td class="st live">aitherium.com · adk quickstart</td><td><a href="start.html#gpu">step 06 ↗</a></td></tr>
+            <tr><td>A phone (Android)</td><td>PrismML Bonsai 1-bit (<code>Q1_0</code>, Apache-2.0 — 1.7B, 4B, 8B, or 27B) via <code>phone.sh</code> on Termux CPU, sized from your RAM. Your phone talks to it over loopback; every reply is generated on the device.</td><td class="st live"><a href="{BLOG}/blog/a-ternary-llm-on-a-pixel-from-one-pasted-line" rel="noopener">a Pixel · 2026-07-27</a> · phone.sh 2026-09-13</td><td><a href="start.html#phone">step 01 ↗</a></td></tr>
+            <tr><td>A laptop, no GPU</td><td><code>awsh</code> + <code>adk quickstart-local</code> or AitherCore-8B on <code>awzeal-core</code> CPU (4 GB RAM). Offline. Unplug the network and it still answers.</td><td class="st live">a30.sh/awsh · adk quickstart-local</td><td><a href="start.html#laptop">step 02 ↗</a></td></tr>
+            <tr><td>A desktop with a GPU</td><td>In the browser tab through WebGPU, four sizes from 236 MB to 3.6 GB; or local <code>awzeal-core</code> / <code>aitherzeal-35b-v3</code> on RTX 5090 or any 6 GB+ card.</td><td class="st live">aitherium.com · adk quickstart</td><td><a href="start.html#gpu">step 06 ↗</a></td></tr>
             <tr><td>A LAN of machines</td><td>One model split across the boxes you own: a 27B across a gaming GPU and an ARM box, a 284B across three memory tiers.</td><td class="st live">23.6 tok/s · 2026-08</td><td><a href="start.html#gpu">step 06 ↗</a></td></tr>
-            <tr><td>A DGX Spark, or a rented H100</td><td>One file walks a box into the mesh as capacity; a rented card joined in June.</td><td class="st live">2026-06-04</td><td><a href="{BLOG}/blog/one-model-two-machines-distributed-inference-on-hardware-we-own" rel="noopener">receipt ↗</a></td></tr>
+            <tr><td>A DGX Spark, or a rented H100</td><td><code>aitherzeal-35b-engineer-mixed</code> &amp; <code>bonsai2.5-27b</code> on zero-copy unified RAM, or one file walking a rented box into the mesh as capacity.</td><td class="st live">2026-12</td><td><a href="{BLOG}/blog/awzeal-blackwell-cuda-zero-copy-spark-5090" rel="noopener">receipt ↗</a></td></tr>
+            <tr><td>An HPC rack or supercomputer cluster</td><td><strong>FAIRIES</strong> (<code>fairies.space</code>): multi-node <code>awnix</code> cluster OS + <code>awzeal-core</code> 3FS KV + <code>aither-awzeal-pool</code> distributed MoE inference &amp; MoLoRA cluster training (2× H100 · 4× RTX PRO 6000 NVLink).</td><td class="st live">fairies.space</td><td><a href="{FAIRIES}" rel="noopener">HPC cluster ↗</a></td></tr>
             <tr><td>A cloud account</td><td>The whole fleet as a boot-verified appliance image; ~260 services offline after first boot, the platform switched off.</td><td class="st live">AMI boot-verified · 2026-08</td><td><a href="programs.html#open-source">program ↗</a></td></tr>
           </tbody>
         </table>
       </div></div>
       <div class="actions">
-        <a class="btn btn-primary" href="start.html">Start the path</a>
-        <a class="btn" href="{PAGES}/awknowledge/" rel="noopener">The codex</a>
+        <a class="btn btn-cta" href="start.html">Start the path →</a>
+        <a class="btn" href="{OSS}/awknowledge/" rel="noopener">The codex</a>
       </div>
     </div>
   </section>
@@ -810,13 +1015,15 @@ INDEX = f"""  <section class="hero">
       exists to make sure the alternative is real, boring, and yours: open code, open weights, an
       operating doctrine anyone can install, and a commons that is hosted by the people who use it.</p>
       <div class="actions">
-        <a class="btn btn-forge" href="get-involved.html">Get involved</a>
+        <a class="btn btn-cta" href="get-involved.html">Get involved →</a>
         <a class="btn" href="transparency.html">Inspect the record</a>
       </div>
 {DISCORD_WIDGET_HTML}
     </div>
   </section>
 """
+
+# ── start ─────────────────────────────────────────────────────────────────────
 
 START = f"""  <section class="hero" style="padding-bottom:40px">
     <div class="container" style="display:block">
@@ -855,10 +1062,14 @@ START = f"""  <section class="hero" style="padding-bottom:40px">
           <div class="term-title">Type this</div>
           <div class="term"><span class="p">$ </span>curl -fsSL https://aitherium.com/phone.sh | bash</div>
           <p style="margin-top:16px"><strong>You will see:</strong> the script measure your RAM and pick a
-          Bonsai size (1.7B, 4B, 8B or 27B), install a prebuilt llama.cpp (no compiling; that was
-          version one and it took forty minutes), download the weights from our mirror, start a
+          PrismML Bonsai 1-bit local model (<code>Bonsai-1.7B</code>, <code>4B</code>, <code>8B</code>, or
+          <code>27B</code> — the same local model lane as <code>bonsai-local</code>; or pass any GGUF via
+          <code>BONSAI_GGUF_URL</code>), install prebuilt <code>llama.cpp</code> (no compiling; that was
+          version one and it took forty minutes), download the weights, start a
           server on <code>127.0.0.1:8080</code>, and print a summary that begins
-          <em>Bonsai-… is serving</em>. Re-running is safe; every step skips when already done.</p>
+          <em>Bonsai-&lt;size&gt; is serving on http://127.0.0.1:8080</em>. Re-running is safe; every step skips when already done.
+          (For Aitherium's own orchestrator and AitherCore models on Linux, macOS, or Windows, use
+          <code>adk quickstart-local</code> or <code>awzeal-core</code> in step 02.)</p>
           <p><strong>Then:</strong> open the phone's browser at
           <a href="https://elysium.aitherium.com" rel="noopener">elysium.aitherium.com</a> or
           <a href="https://aitherium.com" rel="noopener">aitherium.com</a>. Both probe your local
@@ -869,10 +1080,12 @@ START = f"""  <section class="hero" style="padding-bottom:40px">
         </div>
         <div>
           <p><strong>What you just learned.</strong> A model is a file of numbers plus a program
-          that runs them. Bonsai stores each number in about one bit, which is why a 27-billion-number
-          brain fits in a phone's memory, and llama.cpp maps the file instead of copying it, which is
+          that runs them. PrismML Bonsai's 1-bit (<code>Q1_0</code>) weights pack each parameter into ~1.13 bits —
+          236 MB for 1.7B, 545 MB for 4B, 1.1 GB for 8B, and 3.6 GB for 27B — which is why a real
+          brain fits in a phone's memory, and <code>llama.cpp</code> maps the file instead of copying it, which is
           why the phone does not kill it. The server speaks the same API the big labs charge for,
-          on a port only your phone can see.</p>
+          on a port only your phone can see. On Linux, macOS, and Windows, Aitherium's own
+          orchestrator and AitherCore models run via <code>adk quickstart-local</code> / <code>awzeal-core</code>.</p>
           <p><strong>Two honest notes.</strong> Bonsai is a reasoning model: it thinks before it
           answers, and on a phone the thinking is most of the wait. Cap it with
           <code>"reasoning_effort":"low"</code> per request, or start the server with
@@ -896,31 +1109,26 @@ START = f"""  <section class="hero" style="padding-bottom:40px">
         <div class="num"><b>02</b>the laptop · 20 min</div>
         <div>
           <h2>The same brain on a laptop with no&nbsp;GPU.</h2>
-          <p><strong>You need:</strong> Python (from python.org; on Windows tick "Add python.exe to
-          PATH"), about 6 GB of free disk, and a few minutes of download. No GPU, no API key.</p>
+          <p><strong>You need:</strong> macOS, Linux, WSL2, or Windows with about 6 GB of free disk,
+          and a few minutes of download. No GPU, no API key.</p>
         </div>
       </div>
       <div class="two-col">
         <div>
-          <div class="term-title">Install the kit</div>
-          <div class="term"><span class="p">$ </span>pip install awdk</div>
-          <p style="margin-top:12px"><strong>You will see:</strong> <code>Successfully installed awdk …</code>
-          with a version number.</p>
-          <div class="term-title" style="margin-top:14px">Start a brain</div>
-          <div class="term"><span class="p">$ </span>adk quickstart-local</div>
-          <p style="margin-top:12px"><strong>You will see:</strong> five numbered steps, <code>[1/5] Detecting
-          hardware…</code> through <code>[5/5]</code>: it detects your CPU and memory, picks a backend
-          (plain llama.cpp with no dependencies, or Ollama if you already have it), downloads a model
-          sized for you, asks it a question and checks an answer comes back, then registers it. It
-          ends with an address like <code>http://localhost:8200/v1</code> and <code>Config saved</code>.
-          A failed check fails the command; quickstart means proven working.</p>
+          <div class="term-title">Install Aither (awsh)</div>
+          <div class="term"><span class="p">$ </span>curl -fsSL https://a30.sh/awsh | sh <span class="c"># macOS / Linux / WSL / Android</span></div>
+          <div class="term" style="margin-top:8px"><span class="p">&gt; </span>irm a30.run/awsh | iex <span class="c"># Windows PowerShell</span></div>
+          <p style="margin-top:12px"><strong>You will see:</strong> <code>Ready! Run: aither</code> — installs <code>awsh</code> (Aither TUI), the local harness daemon, and all runtime tooling in one step.</p>
+          <div class="term-title" style="margin-top:14px">Launch &amp; connect a model</div>
+          <div class="term"><span class="p">$ </span>aither</div>
+          <p style="margin-top:12px"><strong>You will see:</strong> Aither TUI launch and guide you through connecting your local GPU/CPU model, AitherMesh node, or cloud provider with <code>aither setup</code>.</p>
           <div class="term-title" style="margin-top:14px">Optional · the 1-bit brain, 27B in 3.8 GB</div>
-          <div class="term"><span class="p">$ </span>adk bonsai-local <span class="c"># needs Docker; ~40 min the first time, seconds after</span></div>
+          <div class="term"><span class="p">$ </span>adk bonsai-local <span class="c"># native binary, no Docker; ~2 min first download, seconds after</span></div>
         </div>
         <div>
-          <p><strong>No Python, or none you trust?</strong> One line sets up an isolated environment
-          and runs the wizard:</p>
-          <div class="term"><span class="p">$ </span>curl -fsSL https://aitherium.com/install.sh | sh <span class="c"># macOS / Linux / WSL</span></div>
+          <p><strong>Prefer Homebrew or the standalone Python installer?</strong></p>
+          <div class="term"><span class="p">$ </span>brew tap aitherium/tap &amp;&amp; brew install awdk <span class="c"># Homebrew</span></div>
+          <div class="term" style="margin-top:8px"><span class="p">$ </span>curl -fsSL https://aitherium.com/install.sh | bash <span class="c"># macOS / Linux / WSL</span></div>
           <div class="term" style="margin-top:8px"><span class="p">&gt; </span>powershell -ExecutionPolicy ByPass -c "irm https://aitherium.com/install.ps1 | iex" <span class="c"># Windows</span></div>
           <p style="margin-top:16px"><strong>What you just learned.</strong> "8B" is eight billion numbers. At
           sixteen bits each that is 16 GB, too big for most laptops; quantised to four bits it is
@@ -1001,7 +1209,7 @@ START = f"""  <section class="hero" style="padding-bottom:40px">
           same loop the foundation's own fleet runs, pointed at a smaller brain.</p>
           <div class="links" style="display:flex;gap:14px;flex-wrap:wrap;font-family:var(--mono);font-size:.78rem">
             <a href="{CODEX_PATH}/04-build-an-agent.html" rel="noopener">chapter 4 ↗</a>
-            <a href="{PAGES}/awdk/" rel="noopener">awdk docs ↗</a>
+            <a href="{OSS}/awdk/" rel="noopener">awdk docs ↗</a>
           </div>
         </div>
       </div>
@@ -1050,9 +1258,9 @@ START = f"""  <section class="hero" style="padding-bottom:40px">
         <table>
           <thead><tr><th>You have</th><th>Type this</th><th>You get</th></tr></thead>
           <tbody>
-            <tr><td>A GPU with 6 GB or more</td><td><code>adk quickstart</code></td><td>vLLM or Ollama auto-detected, models pulled, ready to chat. TurboQuant 4-bit runs on cards as small as 6 GB.</td></tr>
+            <tr><td>A GPU with 6 GB or more</td><td><code>adk quickstart</code></td><td><code>awzeal-core</code>, vLLM, or Ollama auto-detected, models pulled, ready to chat. TurboQuant 4-bit runs on cards as small as 6 GB.</td></tr>
             <tr><td>A whole LAN of machines</td><td><code>adk deploy grid</code></td><td>One model spread across the boxes you own, routed by effort. We split a 27B across a gaming GPU and an ARM box over an ordinary LAN, and it answered.</td></tr>
-            <tr><td>Just an API key</td><td><code>adk quickstart --cloud</code></td><td>Anthropic, OpenAI or DeepSeek as the brain. Cloud as overflow: keep the key for the long tail and serve the rest locally.</td></tr>
+            <tr><td>Just an API key</td><td><code>adk quickstart --cloud</code></td><td>OpenAI, Gemini, or any OpenAI-compatible provider as the brain. Cloud as overflow: keep the key for the long tail and serve the rest locally.</td></tr>
           </tbody>
         </table>
       </div></div>
@@ -1069,7 +1277,7 @@ START = f"""  <section class="hero" style="padding-bottom:40px">
         <div class="num"><b>07</b>in the browser</div>
         <div>
           <h2>On a desktop with a GPU, the page is the&nbsp;runtime.</h2>
-          <p>Open <a href="https://aitherium.com" rel="noopener">aitherium.com</a> on a desktop with a
+          <p>Open <a href="{LIVE_OS}" rel="noopener">aitherium.com/os</a> on a desktop with a
           WebGPU-capable browser and a GPU. The on-device Bonsai brains load into the tab itself,
           four sizes from 236 MB to 3.6 GB, chosen by what your machine can hold. No install, no
           account, no terminal. A phone tab cannot hold the weights; that is what step 01 is for.</p>
@@ -1100,7 +1308,7 @@ START = f"""  <section class="hero" style="padding-bottom:40px">
           the less any one company can switch it off. Contribution is attributable to an identity,
           and an API key is not an identity.</p>
           <div class="links" style="display:flex;gap:14px;flex-wrap:wrap;font-family:var(--mono);font-size:.78rem">
-            <a href="get-involved.html#hardware" rel="noopener">run a node ↗</a>
+            <a href="get-involved.html#hardware">run a node ↗</a>
             <a href="{CODEX_PATH}/08-many-agents.html" rel="noopener">chapter 8 · many agents, one repo ↗</a>
             <a href="{CODEX_PATH}/09-omnibox.html" rel="noopener">chapter 9 · a terminal that answers you ↗</a>
           </div>
@@ -1117,7 +1325,8 @@ START = f"""  <section class="hero" style="padding-bottom:40px">
       when it breaks. That is the work, there is more of it than any company can serve, and it does
       not centralise. The rooms are where the people doing it already are.</p>
       <div class="actions">
-        <a class="btn btn-forge" href="{RELAY}" rel="noopener">Join the rooms</a>
+        <a class="btn btn-cta" href="{OPENAW}" rel="noopener">Join openAW →</a>
+        <a class="btn" href="{RELAY}" rel="noopener">Join the rooms</a>
         <a class="btn" data-discord-invite href="{DISCORD}" rel="noopener">The Collective on Discord</a>
         <a class="btn" href="{BLOG}/blog/you-wont-be-replaced-youll-become-an-operator" rel="noopener">The operator essay</a>
       </div>
@@ -1214,7 +1423,7 @@ ABOUT = f"""  <section class="hero" style="padding-bottom:40px">
       <ul>
         <li><strong>Local models got good enough.</strong> Not to replace the frontier on every task.
         To handle most production workloads at zero marginal cost. An 8B model on one consumer GPU
-        classifies, routes, summarises, extracts and drafts. A 14B to 32B model plans and dispatches.
+        classifies, routes, summarises, extracts and drafts. A 14B to 35B model plans and dispatches.
         The 70B and the frontier API fire when something actually needs them.</li>
         <li><strong>Orchestration became the product.</strong> A well-orchestrated pipeline of small
         models with a surgically assembled context outperforms one large model with a garbage dump on
@@ -1261,6 +1470,28 @@ ABOUT = f"""  <section class="hero" style="padding-bottom:40px">
       harness that builds the applications; that is why one of our bricks is a profiler for the
       harness. When the model is a commodity, the stack is where the value goes, and a stack that
       is a commons cannot become the next landlord.</p>
+
+      <h2>The second frontier, without the landlord</h2>
+      <p>Three months later, in December 2026, Microsoft's CEO published
+      <a href="{TWO_FRONTIERS}" rel="noopener">"The Two Frontiers of Intelligence"</a>
+      and arrived at the same architecture piece by piece: a datacenter full of geniuses is a
+      railroad to nowhere; everyday enterprise tasks are already saturated; decision engines should
+      sit in front of LLMs; multi-model Fusion beats any single model on coding; manual effort
+      selection is next to be automated away; Jevons paradox expands demand as cost drops; and
+      competitive advantage moves into the evals, context, and feedback loops built around the
+      models.</p>
+      <p>He then named the test: <em>"the true sovereignty test is whether you can substitute any
+      model and still hill climb on an outcome that matters to you."</em> That is half of a
+      sovereignty test. Swapping models inside Azure, behind a closed coding router and rented SaaS,
+      does not remove the landlord — it moves the landlord up one floor, from the model layer to
+      the orchestration layer. And closing with <em>"we need to do both"</em> keeps the gigawatt
+      datacenter race alive on everyone else's rent. A full sovereignty test asks four things: can
+      you swap the model, can you unplug the cloud on hardware you own, can you read and own the
+      router and decider (<a href="{GH}/awdecide" rel="noopener">awdecide</a>,
+      <a href="{GH}/awrouter" rel="noopener">awrouter</a>,
+      <a href="{GH}/awzeal-core" rel="noopener">awzeal-core</a>), and do
+      the traces and tuned weights compound on your own disk?
+      <a href="{BLOG}/blog/satya-nadella-found-the-second-frontier-we-built-the-body" rel="noopener">The full receipt ledger ↗</a></p>
 
       <h2>The operator</h2>
       <p>The economic corollary is the part people find hardest to believe. When the cost of writing
@@ -1355,26 +1586,31 @@ PROGRAMS = f"""  <section class="hero" style="padding-bottom:40px">
         <div>
           <h2>The operating system for agents</h2>
           <p>A Linux you can hand to an agent, the runtimes it works in, and the tools it works with:
-          {len(BRICKS)} documented bricks, each installable on its own, each running offline, each
-          replacing something you would have to trust with something you can check. The foundation's
-          own fleet runs on exactly this code.</p>
+          {TOTAL_BRICKS} registered bricks ({PUBLIC_BRICKS} public), each installable on its own, each
+          running offline, each replacing something you would have to trust with something you can
+          check. The foundation's own fleet runs on exactly this code.</p>
           <div class="items">
             <div class="item"><h4>awnix · the OS</h4><p>Bootable, immutable, atomic rollback, no
             passwords, zero open ports. A fresh cloud box became a self-registered AI runner in 969
-            seconds.</p><a class="more" href="{PAGES}/awnix/" rel="noopener">docs ↗</a></div>
+            seconds.</p><a class="more" href="{OSS}/awnix/" rel="noopener">docs ↗</a></div>
+            <div class="item"><h4>awzeal-core · the kernel</h4><p>4.4 MB bare-metal C/CUDA inference
+            core (GNU AGPLv3, zero PyTorch, zero llama.cpp): 1.58-bit TurboQuant KV, zero-barrier
+            Split-K FlashDecoding, 1-launch CUDA Graphs, Q8_0 ViT, and 11.14 µs on-GPU MRL-64 KV
+            scoring.</p><a class="more" href="{GH}/awzeal-core" rel="noopener">source ↗</a></div>
             <div class="item"><h4>awdk · the runtime</h4><p>Three lines of code, any backend, zero
-            lock-in. Five concepts: agent, backend, effort routing, memory, fleet. Drives your GPU,
-            a CPU-only brain, or a cloud key with the same code.</p><a class="more" href="{PAGES}/awdk/" rel="noopener">docs ↗</a></div>
-            <div class="item"><h4>awnode · the body</h4><p>A local gateway that exposes your hardware
-            to agents through a secure tunnel. Cloud agents possess the machine; your data never
-            leaves it.</p><a class="more" href="{PAGES}/awnode/" rel="noopener">docs ↗</a></div>
-            <div class="item"><h4>The trust plane</h4><p>Who is this caller, what may they do, what
-            did they actually do: kept as three bricks on purpose, because one component that answers
-            all three can quietly answer all three wrongly. Every gate fails closed.</p><a class="more" href="index.html#stack">the table ↗</a></div>
+            lock-in. Five concepts: agent, backend, automatic effort routing, memory, fleet. Drives
+            your GPU, a CPU-only brain, or a cloud key with the same code.</p><a class="more" href="{OSS}/awdk/" rel="noopener">docs ↗</a></div>
+            <div class="item"><h4>awdecide &amp; the 3-plane boundary</h4><p>Typed outcome-loop
+            decision caching (<a href="{GH}/awdecide" rel="noopener">awdecide</a>) plus strict
+            separation of inference, trust/identity, and audit/watchdogs so every gate fails
+            closed.</p><a class="more" href="index.html#stack">the table ↗</a></div>
           </div>
-          <p class="small" style="margin-top:18px">Licences: Apache-2.0 and MIT across most bricks;
-          the platform core and awdk under BSL 1.1 with a dated conversion to Apache-2.0. The full
-          map is on the <a href="transparency.html#licences">record</a>.</p>
+          <p class="small" style="margin-top:18px">Licences: GNU AGPLv3 on <code>awzeal-core</code>
+          and <code>openaw</code> (commercial dual-licence available); MITNC-1.0 on
+          <code>aitherium-org</code> and <code>eusyra</code>; Apache-2.0 and MIT across most bricks;
+          the platform core (HomeOS/AitherOS), <code>awdk</code>, and <code>awsh</code> under BSL 1.1
+          with a dated conversion to Apache-2.0 on 2030-02-07. The full map is on the
+          <a href="transparency.html#licences">record</a>.</p>
         </div>
       </article>
 
@@ -1383,19 +1619,21 @@ PROGRAMS = f"""  <section class="hero" style="padding-bottom:40px">
         <div>
           <h2>Open weights, and a fabric to run them on</h2>
           <p>A model nobody can run is a press release. Everything the foundation serves loads through
-          open tooling on ordinary hardware, from a brain in a browser tab to a 284B mixture of
-          experts across three machines in a house. The next build is the joinable public fabric:
-          any device contributes what it has, is credited for it, and consumes frontier-scale
-          inference in return, without trusting any other participant.</p>
+          open tooling on ordinary hardware, from a brain in a browser tab to ternary 35B models on
+          one RTX 5090 or DGX Spark, to multi-machine mixture-of-experts pools. The next build is the
+          joinable public fabric: any device contributes what it has, is credited for it, and consumes
+          frontier-scale inference in return, without trusting any other participant.</p>
           <div class="items">
-            <div class="item"><h4>Bonsai · in the browser</h4><p>Four sizes from 236 MB to 3.6 GB,
-            running on the visitor's own GPU through WebGPU. No install, no account, no terminal. The
-            page is the runtime.</p><a class="more" href="https://aitherium.com/" rel="noopener">try it ↗</a></div>
-            <div class="item"><h4>Bonsai · on CPU, offline</h4><p>One command pulls a ~300 MB image
-            and serves it locally. The floor for "an agent on literally anything."</p><a class="more" href="get-involved.html#run">run it ↗</a></div>
-            <div class="item"><h4>The pool</h4><p>DeepSeek-class mixture-of-experts served across a
-            DGX Spark, an RTX 5090 and a Ryzen box on 1 GbE at 23.6 tokens a second, with the four
-            falsified hypotheses published alongside the one that held.</p><a class="more" href="{BLOG}/blog/one-model-two-machines-distributed-inference-on-hardware-we-own" rel="noopener">the receipt ↗</a></div>
+            <div class="item"><h4>AitherZeal-35B &amp; Fusion</h4><p>1-bit AitherZeal-35B
+            (8.81 GiB GPU, 60–121 tok/s on DGX Spark GB10, 148–179 tok/s on RTX 5090; current fleet
+            runs <code>aitherzeal-35b-v3</code> with 1M ctx) paired with 4-bit Qwen4-35B-A3B on one
+            desk machine — +13.14 pts over 4-bit on 345 tasks, $0.63/task hybrid coding.</p><a class="more" href="{BLOG}/blog/aitherzeal-1bit-vs-qwen4-4bit-dgx-spark-and-fusion-coding" rel="noopener">the receipt ↗</a></div>
+            <div class="item"><h4>awzeal-core · Spark &amp; 5090</h4><p>20.42 tok/s at 256K context
+            in 8.54 GiB zero-copy unified RAM on GB10 (1.80× llama.cpp, 9.56 GiB lighter), and 53×
+            faster 27B vision on RTX 5090 freeing 11.5–14 GiB VRAM.</p><a class="more" href="{GH}/awzeal-core" rel="noopener">verify ↗</a></div>
+            <div class="item"><h4>Bonsai · in the browser &amp; phone</h4><p>Four 1-bit sizes from
+            236 MB to 3.6 GB via WebGPU in a browser tab or Termux on Android, plus
+            <code>bonsai2.5-27b</code> on DGX Spark. No account, no cloud upload.</p><a class="more" href="{LIVE_OS}" rel="noopener">try it ↗</a></div>
             <div class="item"><h4>AitherNet · the commons</h4><p>Identity-based enrollment, VM-isolated
             contribution, fail-closed tenancy, meshes that federate. Deployed in part, specified in
             full, honestly tabled.</p><a class="more" href="transparency.html#deployed">deployed vs specified ↗</a></div>
@@ -1414,7 +1652,7 @@ PROGRAMS = f"""  <section class="hero" style="padding-bottom:40px">
           <div class="items">
             <div class="item"><h4>The path</h4><p>Ten short chapters from "what is an agent?" to a
             terminal that answers you, with the command to type beside every idea. This site's
-            <a href="start.html">Start</a> page is the phone-first front door to it.</p><a class="more" href="{PAGES}/awknowledge/" rel="noopener">the codex ↗</a></div>
+            <a href="start.html">Start</a> page is the phone-first front door to it.</p><a class="more" href="{OSS}/awknowledge/" rel="noopener">the codex ↗</a></div>
             <div class="item"><h4>The laws</h4><p>Nineteen laws for running a coding agent so the
             result survives. Each was a real failure first; each carries its evidence.</p><a class="more" href="{GH}/awknowledge" rel="noopener">read ↗</a></div>
             <div class="item"><h4>The man page</h4><p>Every brick, stack and law, offline, on your
@@ -1434,13 +1672,13 @@ PROGRAMS = f"""  <section class="hero" style="padding-bottom:40px">
           community runs the nodes, and the more distributed the hardware, the harder it is for anyone
           to switch the network off.</p>
           <div class="items">
-            <div class="item"><h4>The rooms</h4><p>Public chat on the open relay, where the builders and
-            operators actually talk, ask and ship; and the Collective on Discord for the longer
-            conversations.</p><a class="more" href="{RELAY}" rel="noopener">the relay ↗</a> &nbsp; <a class="more" href="{DISCORD}" rel="noopener">Discord ↗</a></div>
-            <div class="item"><h4>The nodes</h4><p>A laptop, a workstation, a box in a closet. One
-            command installs the stack and the node registers itself.</p><a class="more" href="get-involved.html#hardware">run a node ↗</a></div>
-            <div class="item"><h4>The builders</h4><p>Ninety public repositories and a
-            contribution lane that starts with an issue.</p><a class="more" href="{GH}" rel="noopener">GitHub ↗</a></div>
+            <div class="item"><h4>openAW &amp; the rooms</h4><p>Self-hostable Spaces on
+            <a href="{OPENAW}" rel="noopener">openaw.org</a>, public chat on the open relay, and the
+            Collective on Discord for builders and operators.</p><a class="more" href="{OPENAW}" rel="noopener">openAW ↗</a> &nbsp; <a class="more" href="{RELAY}" rel="noopener">relay ↗</a> &nbsp; <a class="more" href="{DISCORD}" rel="noopener">Discord ↗</a></div>
+            <div class="item"><h4>Eusyra Studio</h4><p>Open-tooling creative studio for film, music,
+            and 3D DarkMatter worlds — runs on local or BYOK models.</p><a class="more" href="{EUSYRA}" rel="noopener">eusyra.com ↗</a></div>
+            <div class="item"><h4>The builders</h4><p>{PUBLIC_REPOS} public repositories (counted
+            {COUNT_DATE}) and a contribution lane that starts with an issue.</p><a class="more" href="{GH}" rel="noopener">GitHub ↗</a></div>
             <div class="item"><h4>The record</h4><p>What is deployed, what is specified, what is not
             yet published. Updated when reality changes.</p><a class="more" href="transparency.html">inspect ↗</a></div>
           </div>
@@ -1453,7 +1691,7 @@ PROGRAMS = f"""  <section class="hero" style="padding-bottom:40px">
     <div class="container">
       <h2>Every program needs <em>hands</em>.</h2>
       <p>Code, weights, teaching and the commons all run on people who show up.</p>
-      <div class="actions"><a class="btn btn-forge" href="get-involved.html">Get involved</a></div>
+      <div class="actions"><a class="btn btn-cta" href="get-involved.html">Get involved →</a></div>
     </div>
   </section>
 """
@@ -1477,10 +1715,10 @@ TRANSPARENCY = f"""  <section class="hero" style="padding-bottom:40px">
         <table>
           <thead><tr><th>Surface</th><th>What it shows</th><th>State</th></tr></thead>
           <tbody>
-            <tr><td><a href="{GH}" rel="noopener">Public repositories</a></td><td>90 public repos on the org: source, issues, and the full change record. {PUBLIC_BRICKS} of them are public bricks with docs pages, out of {len(BRICKS)} registered bricks.</td><td class="st live">live · 2026-10-27</td></tr>
-            <tr><td><a href="{BLOG}" rel="noopener">The blog</a></td><td>321 published field reports, measurements and corrections. This site points at it rather than duplicating it.</td><td class="st live">live · 2026-10-27</td></tr>
-            <tr><td><a href="{PAGES}/awknowledge/" rel="noopener">The codex</a></td><td>The operating doctrine, its nineteen laws and the evidence behind each.</td><td class="st live">live</td></tr>
-            <tr><td><a href="{GH}/aitherium-org" rel="noopener">This site</a></td><td>Plain HTML in a public repo. The brick table is rendered from a dated snapshot of the registry, committed alongside the pages.</td><td class="st live">live</td></tr>
+            <tr><td><a href="{GH}" rel="noopener">Public repositories</a></td><td>{PUBLIC_REPOS} public repos on the org: source, issues, and the full change record — including <a href="{GH}/awzeal-core" rel="noopener">awzeal-core</a> (GNU AGPLv3 C/CUDA core), <a href="{GH}/openaw" rel="noopener">openaw</a> (AGPL-3.0), <a href="{GH}/eusyra" rel="noopener">eusyra</a>, <a href="{GH}/awdecide" rel="noopener">awdecide</a>, <a href="{GH}/opencopilot" rel="noopener">opencopilot</a>, and {PUBLIC_BRICKS} public bricks with docs out of {TOTAL_BRICKS} registered.</td><td class="st live">live · {COUNT_DATE}</td></tr>
+            <tr><td><a href="{BLOG}" rel="noopener">The blog</a></td><td>{BLOG_POSTS} published field reports, kernel benchmarks, measurements and corrections. This site points at it rather than duplicating it.</td><td class="st live">live · {COUNT_DATE}</td></tr>
+            <tr><td><a href="{OSS}/awknowledge/" rel="noopener">The codex</a></td><td>The operating doctrine, its nineteen laws and the evidence behind each.</td><td class="st live">live</td></tr>
+            <tr><td><a href="{GH}/aitherium-org" rel="noopener">This site</a></td><td>Plain HTML in a public repo. The brick table is rendered from a dated snapshot of the canonical registry, committed alongside the pages.</td><td class="st live">live · {MEASURED}</td></tr>
             <tr><td><a href="#support-rail">Money record</a></td><td>Every sponsorship entry, chained and sealed; amounts stay in the private ledger. <a href="data/money-record.json">JSON</a> · <a href="data/awseal.json">seal</a></td><td class="st live">live · monthly</td></tr>
             <tr><td>Annual financial report</td><td>Income, expenses, and how contributed funds were used.</td><td class="st none">not yet published</td></tr>
             <tr><td>Board &amp; governance record</td><td>Who governs, how they are chosen, and the decisions they make.</td><td class="st none">not yet published</td></tr>
@@ -1501,8 +1739,8 @@ TRANSPARENCY = f"""  <section class="hero" style="padding-bottom:40px">
           <thead><tr><th>Surface</th><th>What it shows</th><th>State</th></tr></thead>
           <tbody>
             <tr><td><a href="{SPONSOR}" rel="noopener">GitHub Sponsors</a></td><td>Four tiers, monthly and one-time. Sponsorship is not equity, governance, or a token.</td><td class="st live">live · 2026-10-27</td></tr>
-            <tr><td><a href="data/money-record.json" rel="noopener">Money record</a></td><td>Period, tier catalog, sponsor count, and the hash of every entry. No revenue figures.</td><td class="st live">live</td></tr>
-            <tr><td><a href="data/awseal.json" rel="noopener">The seal</a></td><td>An Ed25519 signature over the record directory, so a reader can prove the bytes did not move.</td><td class="st live">live</td></tr>
+            <tr><td><a href="data/money-record.json">Money record</a></td><td>Period, tier catalog, sponsor count, and the hash of every entry. No revenue figures.</td><td class="st live">live</td></tr>
+            <tr><td><a href="data/awseal.json">The seal</a></td><td>An Ed25519 signature over the record directory, so a reader can prove the bytes did not move.</td><td class="st live">live</td></tr>
             <tr><td>Funds administered by</td><td>Aitherium LLC for now. Contributions are not tax-deductible; the vehicle is decided before any electoral activity.</td><td class="st spec">stated</td></tr>
           </tbody>
         </table>
@@ -1514,15 +1752,18 @@ TRANSPARENCY = f"""  <section class="hero" style="padding-bottom:40px">
     <div class="container">
       <span class="kicker">Licences, as they actually are</span>
       <p>"Open source" is not one licence. The map below is the decision record, and the reasoning
-      behind rejecting a source-available licence for the whole estate is published with it: an
+      behind rejecting a single source-available licence for the whole estate is published with it: an
       unenforceable promise chills the users it cannot catch.</p>
       <div class="record-wrap"><div class="record">
         <table>
           <thead><tr><th>Tree</th><th>Licence</th><th>Note</th></tr></thead>
           <tbody>
+            <tr><td><a href="{GH}/awzeal-core" rel="noopener">awzeal-core</a></td><td class="st live">GNU AGPLv3</td><td>Bare-metal zero-PyTorch C/CUDA inference core (4.4 MB compiled); copyleft blocks proprietary SaaS absorption; commercial dual-licence available from Aitherium (v1.0.0 Apache-2.0).</td></tr>
+            <tr><td><a href="{GH}/openaw" rel="noopener">openaw</a></td><td class="st live">GNU AGPL-3.0</td><td>Open Access World collaboration &amp; self-hosted enterprise hub; <code>constellation-bar.js</code> carries an Apache-2.0 embed carve-out.</td></tr>
+            <tr><td><a href="{GH}/aitherium-org" rel="noopener">aitherium-org</a> · <a href="{GH}/eusyra" rel="noopener">eusyra</a></td><td class="st spec">MITNC-1.0</td><td>MIT + NO CLAUDE License for repository code; editorial prose, logos, and marks reserved per <code>NOTICE.md</code>.</td></tr>
             <tr><td>awgit · awgraph · awrelay · awrepl · awresearch · awrtifact</td><td class="st live">Apache-2.0</td><td>Use, modify, redistribute, patent grant.</td></tr>
             <tr><td>awskills · awnode · awpredict · awknowledge</td><td class="st live">MIT</td><td>Use, modify, redistribute.</td></tr>
-            <tr><td>awdk · awsh · the platform core</td><td class="st spec">BSL 1.1</td><td>Free for personal and internal use; commercial hosted-service use needs a licence. Converts to Apache-2.0 on 2030-02-07.</td></tr>
+            <tr><td>HomeOS · AitherOS core · awdk · awsh</td><td class="st spec">BSL 1.1</td><td>Free for personal and internal use; commercial hosted-service use needs a licence. Converts to Apache-2.0 on 2030-02-07.</td></tr>
             <tr><td>Other bricks</td><td class="st spec">per repo</td><td>Each repo carries its own LICENSE file; a brick without one is a defect, and a gate looks for it.</td></tr>
             <tr><td>Model weights</td><td class="st spec">per model</td><td>Governed by each model's own licence and tracked in a catalogue; commercial use is gated per entry.</td></tr>
           </tbody>
@@ -1534,12 +1775,17 @@ TRANSPARENCY = f"""  <section class="hero" style="padding-bottom:40px">
   <section class="tight" id="deployed">
     <div class="container">
       <span class="kicker">The commons: deployed versus specified</span>
-      <p>Honesty about this table is the whole credibility of the thesis. From the AitherNet technical
-      report, 2026-08. "Specified" means the contract is written and the implementation is not.</p>
+      <p>Honesty about this table is the whole credibility of the thesis. Updated from the AitherNet
+      technical report (2026-08) and Dec 2026 bare-metal systems receipts. "Specified" means the
+      contract is written and the implementation is not.</p>
       <div class="record-wrap"><div class="record">
         <table>
           <thead><tr><th>Capability</th><th>State</th></tr></thead>
           <tbody>
+            <tr><td>Minimal-TCB C/CUDA ternary &amp; hybrid-SSM engine (<a href="{GH}/awzeal-core" rel="noopener">awzeal-core</a>: 1.58-bit TurboQuant KV, Split-K FlashDecoding, 1-launch CUDA Graphs, zero-copy GB10)</td><td class="st live">deployed · 2026-12-02</td></tr>
+            <tr><td>Heterogeneous local-first coding orchestration (AitherOS Fusion + <a href="{GH}/opencopilot" rel="noopener">OpenCopilot</a>: 1-bit <code>aitherzeal-35b-v3</code> + <code>bonsai2.5-27b</code> on owned silicon, cloud escalation on tail only)</td><td class="st live">deployed · 2026-12-30</td></tr>
+            <tr><td>Outcome-feedback decision engine (<a href="{GH}/awdecide" rel="noopener">awdecide</a>: typed decision contract with zero-call repeat resolution) &amp; automatic effort routing (L1–L10)</td><td class="st live">deployed · 2026-09-21</td></tr>
+            <tr><td>Co-resident single-context Q8_0 ViT (53× latency win), MRL-64 on-GPU semantic KV scoring (19.97 µs / 10K blocks), GPU-step interactive preemption, and 3-Plane Kernel Boundary</td><td class="st live">deployed · 2026-12-01</td></tr>
             <tr><td>Mandatory scheduling hop: priority tiers, per-backend caps, slot reservation, circuit breaking</td><td class="st live">deployed</td></tr>
             <tr><td>Identity-based mesh across heterogeneous nodes</td><td class="st live">deployed</td></tr>
             <tr><td>Content-addressed storage plane with mesh replication</td><td class="st live">deployed</td></tr>
@@ -1567,7 +1813,7 @@ TRANSPARENCY = f"""  <section class="hero" style="padding-bottom:40px">
       <h2>Watch the record <em>yourself</em>.</h2>
       <p>Follow the repositories and the blog. The record updates more often than this page does, and
       when we are wrong, the correction prints at the same volume.</p>
-      <div class="actions"><a class="btn btn-forge" href="{GH}" rel="noopener">Follow on GitHub</a><a class="btn" href="{BLOG}" rel="noopener">Read the blog</a></div>
+      <div class="actions"><a class="btn btn-cta" href="{GH}" rel="noopener">Follow on GitHub →</a><a class="btn" href="{BLOG}" rel="noopener">Read the blog</a></div>
     </div>
   </section>
 """
@@ -1598,17 +1844,17 @@ GET_INVOLVED = f"""  <section class="hero" style="padding-bottom:40px">
         <table>
           <thead><tr><th>You have</th><th>Run this</th><th>You get</th></tr></thead>
           <tbody>
-            <tr><td>Nothing, not even Python</td><td><code>curl -fsSL https://aitherium.com/install.sh | sh</code></td><td>An isolated environment and a first-run wizard.</td></tr>
-            <tr><td>No GPU, no API key</td><td><code>pip install awdk &amp;&amp; adk bonsai-local</code></td><td>A Bonsai brain, free, offline, on CPU. ~300 MB, serves on :8090.</td></tr>
-            <tr><td>A GPU with 6 GB or more</td><td><code>adk quickstart</code></td><td>vLLM or Ollama auto-detected, models pulled, ready to chat.</td></tr>
-            <tr><td>Just an API key</td><td><code>adk quickstart --cloud</code></td><td>Cloud inference, same agents, same code.</td></tr>
+            <tr><td>Linux, macOS, or WSL2</td><td><code>curl -fsSL https://a30.sh/awsh | sh</code></td><td><code>awsh</code> TUI, local harness daemon, and runtime tooling in one command.</td></tr>
+            <tr><td>Windows PowerShell</td><td><code>irm a30.run/awsh | iex</code></td><td>Native Windows installer for <code>awsh</code>, <code>awdk</code>, and local models.</td></tr>
+            <tr><td>No GPU, no API key</td><td><code>pip install awdk &amp;&amp; adk bonsai-local</code></td><td>A Bonsai 1-bit brain, free, offline, on CPU. Native binary, no Docker required.</td></tr>
+            <tr><td>A GPU with 6 GB or more</td><td><code>adk quickstart</code></td><td><code>awzeal-core</code>, vLLM, or Ollama auto-detected, models pulled, ready to chat.</td></tr>
             <tr><td>A whole LAN of machines</td><td><code>adk deploy grid</code></td><td>Multi-machine, effort-routed inference across your own devices.</td></tr>
           </tbody>
         </table>
       </div></div>
-      <p class="small" style="margin-top:16px">Then <code>adk start</code> to talk to your agent, and
+      <p class="small" style="margin-top:16px">Then <code>aither</code> or <code>adk start</code> to talk to your agent, and
       <code>adk doctor</code> when something is wrong; it names the problem. Full paths in the
-      <a href="{PAGES}/awdk/" rel="noopener">awdk docs</a>.</p>
+      <a href="{OSS}/awdk/" rel="noopener">awdk docs</a>.</p>
     </div>
   </section>
 
@@ -1630,7 +1876,7 @@ GET_INVOLVED = f"""  <section class="hero" style="padding-bottom:40px">
           <p>awnode is a local MCP gateway: your apps, your models, your files, reachable by agents
           through a secure tunnel while the data stays on the box.</p>
           <div class="term"><span class="p">$ </span>pip install awnode<br><span class="p">$ </span>awnode start</div>
-          <a href="{PAGES}/awnode/" rel="noopener">awnode docs ↗</a>
+          <a href="{OSS}/awnode/" rel="noopener">awnode docs ↗</a>
         </div>
         <div class="path">
           <span class="k">the whole stack</span>
@@ -1646,7 +1892,7 @@ GET_INVOLVED = f"""  <section class="hero" style="padding-bottom:40px">
           <p>awnix: immutable, rollback-able, no password, zero open ports. Hand the whole machine to
           an agent; the box is the sandbox.</p>
           <div class="term"><span class="p">$ </span>podman build -t awnix -f Containerfile .</div>
-          <a href="{PAGES}/awnix/" rel="noopener">awnix docs ↗</a>
+          <a href="{OSS}/awnix/" rel="noopener">awnix docs ↗</a>
         </div>
       </div>
     </div>
@@ -1658,15 +1904,15 @@ GET_INVOLVED = f"""  <section class="hero" style="padding-bottom:40px">
         <div class="num"><b>03</b>code</div>
         <div>
           <h2>Contribute to the open&nbsp;source.</h2>
-          <p>The bricks, the docs, and this website are public repositories in the community's
-          hands. Start with an issue, or bring your own fix. Every brick's README opens with the
-          same line: what you would have had to trust, and what you can now check.</p>
+          <p>The bricks, the docs, openAW, Eusyra, and this website are public repositories in the
+          community's hands. Start with an issue, or bring your own fix. Every brick's README opens
+          with the same line: what you would have had to trust, and what you can now check.</p>
         </div>
       </div>
       <div class="items" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px">
-        <div class="item"><h4>The bricks</h4><p>{len(BRICKS)} documented bricks, each small enough to read in an evening.</p><a class="more" href="{GH}" rel="noopener">github.com/Aitherium ↗</a></div>
-        <div class="item"><h4>awdk</h4><p>The runtime most other bricks pair with. Issues and pull requests welcome.</p><a class="more" href="{GH}/awdk" rel="noopener">source ↗</a></div>
-        <div class="item"><h4>The codex</h4><p>A law is a real failure with its evidence. If you have one, it belongs here.</p><a class="more" href="{GH}/awknowledge" rel="noopener">source ↗</a></div>
+        <div class="item"><h4>The bricks</h4><p>{PUBLIC_BRICKS} public bricks ({TOTAL_BRICKS} registered), each small enough to read in an evening.</p><a class="more" href="{OSS}/" rel="noopener">oss.aitherium.org ↗</a></div>
+        <div class="item"><h4>openAW</h4><p>AGPL-3.0 collaboration hub, Spaces, and self-hosted enterprise workspace.</p><a class="more" href="{GH}/openaw" rel="noopener">github.com/Aitherium/openaw ↗</a></div>
+        <div class="item"><h4>awdk &amp; awzeal-core</h4><p>The agent SDK and bare-metal C/CUDA inference core. Issues and PRs welcome.</p><a class="more" href="{GH}/awzeal-core" rel="noopener">awzeal-core ↗</a> &nbsp; <a class="more" href="{GH}/awdk" rel="noopener">awdk ↗</a></div>
         <div class="item"><h4>This website</h4><p>Plain HTML, deliberately. A typo fix and a new page are both welcome.</p><a class="more" href="{GH}/aitherium-org" rel="noopener">source ↗</a></div>
       </div>
     </div>
@@ -1679,10 +1925,10 @@ GET_INVOLVED = f"""  <section class="hero" style="padding-bottom:40px">
         <h2>Show up where the work is&nbsp;visible.</h2>
       </div>
       <div>
-        <p>Public chat on the open relay is where the builders and operators actually talk, ask and
-        ship. It is persistent, it is public, and the knowledge of the whole ecosystem moves through
-        it daily. Everything else on this page is easier after this step.</p>
-        <div class="actions"><a class="btn btn-primary" href="{RELAY}" rel="noopener">Join the rooms</a><a class="btn" data-discord-invite href="{DISCORD}" rel="noopener">The Collective on Discord</a></div>
+        <p>Join openAW Spaces or public chat on the open relay — where builders and operators talk,
+        ask, and ship. It is persistent, it is public, and the knowledge of the whole ecosystem moves
+        through it daily. Everything else on this page is easier after this step.</p>
+        <div class="actions"><a class="btn btn-cta" href="{OPENAW}" rel="noopener">Join openAW →</a><a class="btn" href="{RELAY}" rel="noopener">Join the rooms</a><a class="btn" data-discord-invite href="{DISCORD}" rel="noopener">The Collective on Discord</a></div>
 {DISCORD_WIDGET_HTML}
       </div>
     </div>
@@ -1695,7 +1941,7 @@ GET_INVOLVED = f"""  <section class="hero" style="padding-bottom:40px">
       running. Sponsor monthly or once, from $5; every gift is entered in the money record, and the
       record carries the chain, not the amounts. Contributions go to Aitherium LLC for now and are
       not tax-deductible. For major giving, the conversation still starts with an email.</p>
-      <div class="actions"><a class="btn btn-forge" href="{SPONSOR}" rel="noopener">Sponsor on GitHub</a><a class="btn" href="{SPONSOR_PAGE}" rel="noopener">Sponsor page</a><a class="btn" href="transparency.html#support-rail">The money record</a></div>
+      <div class="actions"><a class="btn btn-cta" href="{SPONSOR}" rel="noopener">Sponsor on GitHub →</a><a class="btn" href="{SPONSOR_PAGE}" rel="noopener">Sponsor page</a><a class="btn" href="transparency.html#support-rail">The money record</a></div>
       <p class="small" style="margin-top:14px">Major giving: <a href="{CONTACT}">foundation@aitherium.org</a></p>
     </div>
   </section>
@@ -1704,6 +1950,14 @@ GET_INVOLVED = f"""  <section class="hero" style="padding-bottom:40px">
 # ── news ──────────────────────────────────────────────────────────────────────
 
 POSTS = [
+    ("2026-12-07", "Satya Nadella Found the Second Frontier. We Built the Body Nine Months Ago.", "Microsoft's CEO just arrived at the thesis on this site: decision engines, multi-model Fusion, automatic effort routing, and model substitutability. Here is the timestamped receipt ledger from March to December 2026 — and the missing half of his sovereignty test.", f"{BLOG}/blog/satya-nadella-found-the-second-frontier-we-built-the-body"),
+    ("2026-12-06", "1-Bit vs. 4-Bit on Identical Silicon: AitherZeal-35B Beats 4-Bit Qwen4-35B-A3B by +13.1 Points on DGX Spark", "Same DGX Spark GB10, same awzeal CUDA engine, same 345-task suite: 73.19% at 60–121 tok/s in 8.81 GiB vs 60.05% at 17.3 tok/s in 21.17 GiB — and running both in AitherOS Fusion cuts hybrid coding spend to $0.63/task.", f"{BLOG}/blog/aitherzeal-1bit-vs-qwen4-4bit-dgx-spark-and-fusion-coding"),
+    ("2026-12-04", "Would Linus Torvalds Hate AitherOS? A Brutal Audit of Our Own Stack", "An honest ledger of what Linus would roast (30K-line Python monoliths, desktop web glue) and what he would respect (immutable bootc awnix, zero-libc awzeal CUDA, zero-Gradle Android, blob-level awgit).", f"{BLOG}/blog/would-linus-torvalds-hate-aitheros"),
+    ("2026-12-02", "awzeal-core Open-Sourced Under GNU AGPLv3 (4.4 MB C/CUDA, Zero PyTorch, Zero llama.cpp)", "Readable C and CUDA source covering 1.58-bit TurboQuant KV, zero-barrier Split-K FlashDecoding, 1-launch CUDA Graphs, Q8_0 ViT, and MRL-64 KV scoring — verifiable locally in two commands.", f"{GH}/awzeal-core"),
+    ("2026-12-01", "11.5–14 GiB of VRAM Freed, 53× Faster Vision, 5.0 MB of C/CUDA: The awzeal Memory & Performance Ledger", "Every measured GPU VRAM, CPU 3D V-Cache, Split-K FlashDecoding, and GPU-step preemption saving across RTX 5090, DGX Spark, and Ryzen 9 9950X3D.", f"{BLOG}/blog/awzeal-memory-and-performance-ledger"),
+    ("2026-11-29", "Beating llama.cpp by 1.8× at 256K Context on DGX Spark + 100 Linux 7 Kernels in One Chrome Tab", "20.42 tok/s in 8.54 GiB zero-copy unified RAM (39.2 ms cold load) vs llama.cpp's 11.34 tok/s / 18.1 GiB, plus 100 simultaneous aarch64 Linux 7.3.4+ kernels in 890.8 MB via WebAssembly JSPI.", f"{BLOG}/blog/awzeal-blackwell-cuda-zero-copy-spark-5090"),
+    ("2026-10-26", "Frontier Tokens Are for Deciding, Not for Digging", "Handing codebase digging to a desk GPU cuts frontier context read to one-third (154,496 to 50,048 tokens) with identical accuracy — and cached briefs answer repeat lookups in 13–52 ms.", f"{BLOG}/blog/frontier-tokens-are-for-deciding"),
+    ("2026-09-21", "Seven Deciders In A Week. The Model Was Never The Product.", "Putting any decision model behind an outcome feedback loop (awdecide) lifts a coin flip to 92.5% and a 72.5% decider to 96.1% on a seventh of the calls.", f"{BLOG}/blog/seven-deciders-in-a-week-the-model-was-never-the-product"),
     ("2026-08-14", "Earned Arrogance", "A defence of being insufferable about the things you can prove. Humility is a virtue when you are guessing; the git history timestamps every call.", f"{BLOG}/blog/earned-arrogance"),
     ("2026-08-14", "I Measured My Software Factory: 36 Million Lines in 10 Months", "Every repo, deduped by root commit, author-filtered, lockfiles stripped. Then the harder query: how much of it survived.", f"{BLOG}/blog/i-measured-my-software-factory-36-million-lines-in-10-months"),
     ("2026-07-24", "One Model, Two Machines", "A 27B model with its brain cut in half, running on a gaming GPU and an idle ARM box at once, over an ordinary LAN. It answered.", f"{BLOG}/blog/one-model-two-machines-distributed-inference-on-hardware-we-own"),
@@ -1738,23 +1992,61 @@ NEWS = f"""  <section class="hero" style="padding-bottom:40px">
     <div class="container">
       <span class="kicker">Selected · the thesis in the order it was written</span>
 {posts()}
-      <div class="actions"><a class="btn btn-primary" href="{BLOG}" rel="noopener">All 243 posts</a></div>
+      <div class="actions"><a class="btn btn-primary" href="{BLOG}" rel="noopener">All {BLOG_POSTS} posts</a></div>
+    </div>
+  </section>
+"""
+
+# ── 404 ───────────────────────────────────────────────────────────────────────
+
+NOT_FOUND = f"""  <section class="hero" style="padding-bottom:48px">
+    <div class="container" style="display:block">
+      <p class="eyebrow">404 <span class="sep">·</span> Aitherium Foundation</p>
+      <h1>That page is not in the&nbsp;record.</h1>
+      <p class="lede">The path you requested does not exist on <code>aitherium.org</code>. Start at
+      the front door, jump into the guided local install, or explore the {TOTAL_BRICKS} canonical
+      bricks.</p>
+      <div class="actions">
+        <a class="btn btn-cta" href="index.html">Back to aitherium.org →</a>
+        <a class="btn" href="start.html">Start building</a>
+        <a class="btn" href="{OPENAW}" rel="noopener">openAW</a>
+        <a class="btn" href="{EUSYRA}" rel="noopener">Eusyra Studio</a>
+      </div>
     </div>
   </section>
 """
 
 
+def write_sitemap() -> None:
+    urls = [
+        (f"{SITE_ORIGIN}/", "1.0"),
+        (f"{SITE_ORIGIN}/start.html", "0.9"),
+        (f"{SITE_ORIGIN}/about.html", "0.8"),
+        (f"{SITE_ORIGIN}/programs.html", "0.8"),
+        (f"{SITE_ORIGIN}/transparency.html", "0.8"),
+        (f"{SITE_ORIGIN}/get-involved.html", "0.8"),
+        (f"{SITE_ORIGIN}/news.html", "0.7"),
+    ]
+    lines = ['<?xml version="1.0" encoding="UTF-8"?>',
+             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for loc, prio in urls:
+        lines.append(f"  <url><loc>{loc}</loc><lastmod>{COUNT_DATE}</lastmod><priority>{prio}</priority></url>")
+    lines.append("</urlset>")
+    (ROOT / "sitemap.xml").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    print(f"wrote sitemap.xml ({len(urls)} URLs)")
+
+
 def main() -> None:
     page("index.html", "Aitherium Foundation — The Element of Creation",
-         "Every AI company could stop training models today. We think they should. No infinite scaling: an "
-         "open operating system for agents on hardware you own, the weights and doctrine to run it, and "
-         "the foundation that keeps it that way.", INDEX)
+         f"Every AI company could stop training models today. We think they should. No infinite scaling: "
+         f"an open operating system for agents, {TOTAL_BRICKS} composable aw* bricks, openAW, and Eusyra Studio "
+         f"on hardware you own.", INDEX)
     page("start.html", "Start building — Aitherium Foundation",
-         "Build with agents, starting on the phone in your pocket: eight steps on hardware you own, "
+         "Build with agents, starting on the machine in your pocket: eight steps on hardware you own, "
          "each with what you need, what you type, and what you will see.", START)
     page("about.html", "The thesis — Aitherium Foundation",
          "Why the concentration thesis is wrong on arithmetic, what actually changed, the four problems of "
-         "distributed inference, and the operator economy.", ABOUT)
+         "distributed inference, the second frontier without the landlord, and the operator economy.", ABOUT)
     page("programs.html", "Programs — Aitherium Foundation",
          "The stack, open weights and the commons, the operator doctrine, and the infrastructure the "
          "community hosts.", PROGRAMS)
@@ -1762,10 +2054,14 @@ def main() -> None:
          "What anyone can inspect right now, the licence map as it actually is, and which parts of the "
          "commons are deployed versus specified.", TRANSPARENCY)
     page("get-involved.html", "Get involved — Aitherium Foundation",
-         "Run a real model on your own machine, run a node, contribute code, join the rooms, support the "
-         "foundation.", GET_INVOLVED)
+         "Run a real model on your own machine, run a node, contribute code, join openAW and the rooms, "
+         "and support the foundation.", GET_INVOLVED)
     page("news.html", "News — Aitherium Foundation",
-         "The blog is the record. Selected posts that carry the thesis, in the order they were written.", NEWS)
+         "The blog is the record. Selected posts and Dec 2026 bare-metal receipts that carry the thesis, "
+         "in the order they were written.", NEWS)
+    page("404.html", "Page not found — Aitherium Foundation",
+         "Page not found on aitherium.org — Aitherium Foundation, The Element of Creation.", NOT_FOUND, noindex=True)
+    write_sitemap()
 
 
 if __name__ == "__main__":

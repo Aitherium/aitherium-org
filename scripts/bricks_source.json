@@ -1,6 +1,6 @@
 {
  "_source": "AitherOS/config/ecosystem.yaml",
- "count": 100,
+ "count": 107,
  "bricks": [
   {
    "id": "awdk",
@@ -17,7 +17,7 @@
     "awnode",
     "awrun",
     "awask",
-    "AitherConnect",
+    "awcopilot",
     "awpack",
     "awembed",
     "awflow",
@@ -92,7 +92,7 @@
     "awgym",
     "awsh",
     "awdk",
-    "AitherConnect"
+    "awcopilot"
    ],
    "source": "AitherOS",
    "merged_into": null
@@ -117,7 +117,7 @@
   {
    "id": "awdesk",
    "kind": "runtime",
-   "status": "no-pages",
+   "status": "public",
    "tagline": "Aither World Desk -- the desktop body of AitherOS Online: tray, avatars, decision cards, the Living Desktop as an overlay.",
    "install": "see the repo -- Electron app (npm install && npx electron .)",
    "instead_of_trusting": "that the agent is somewhere behind a browser tab",
@@ -129,13 +129,32 @@
     "awvision",
     "awsprite",
     "awavatar",
-    "AitherConnect",
+    "awcopilot",
     "awdaemons",
     "awsettings",
     "awnode",
     "awtunnel"
    ],
    "source": "apps/desk",
+   "merged_into": null
+  },
+  {
+   "id": "awmobile",
+   "kind": "runtime",
+   "status": "unpublished",
+   "tagline": "Native Android phone, Android XR glasses, and Wear OS companion apps built straight from the Android SDK — zero Gradle, zero AndroidX.",
+   "install": "see the repo -- build APKs directly with the Android SDK (python3 awmobile/aither/build.py)",
+   "instead_of_trusting": "a wrapped web shell or heavyweight build chain for mobile and glasses",
+   "you_check": "a native Android 36 APK compiled directly with javac, d8, and aapt2 from one Python script",
+   "pairs_with": [
+    "awxr",
+    "awdk",
+    "awnix",
+    "awvoice",
+    "awnode",
+    "awdesk"
+   ],
+   "source": "awmobile",
    "merged_into": null
   },
   {
@@ -328,7 +347,8 @@
     "awshare",
     "awdit",
     "awrena",
-    "awrtifact"
+    "awrtifact",
+    "awpatch"
    ],
    "source": "AitherOS/packages/awseal",
    "merged_into": null
@@ -336,9 +356,9 @@
   {
    "id": "awpatch",
    "kind": "tool",
-   "status": "unpublished",
+   "status": "public",
    "tagline": "Cryptographically verified security-patch delivery, approval-gated rollout, atomic rollback, and .awpack supply-chain packaging.",
-   "install": "not on PyPI yet (pending publish); builds in-tree (`pip install -e AitherOS/packages/awpatch`, tool pack `packs/awpatch`)",
+   "install": "pip install awpatch",
    "instead_of_trusting": "that an automated security patch is authentic, tested, and safe to deploy",
    "you_check": "an awseal Ed25519 seal, RED->PATCH->GREEN exploit proof receipts, prod approval gate, and atomic rollback",
    "pairs_with": [
@@ -349,6 +369,27 @@
     "awrise"
    ],
    "source": "AitherOS/packages/awpatch",
+   "merged_into": null
+  },
+  {
+   "id": "awneuron",
+   "kind": "tool",
+   "status": "public",
+   "tagline": "Parallel auto-firing cognitive neuron swarms across code, memory, git, world-model, routines, and MicroSec.",
+   "install": "pip install awneuron",
+   "instead_of_trusting": "that an agent remembered to check code impact, git state, risk, and security before acting",
+   "you_check": "a parallel per-neuron budgeted firing report ranked by relevance and surprise",
+   "pairs_with": [
+    "awpredict",
+    "awm",
+    "awgraph",
+    "awgit",
+    "awrecurse",
+    "awrepl",
+    "awrise",
+    "awpatch"
+   ],
+   "source": "AitherOS/packages/awneuron",
    "merged_into": null
   },
   {
@@ -469,7 +510,7 @@
    "kind": "tool",
    "status": "public",
    "tagline": "Let an agent through your door with a scope, a spend cap, and someone accountable.",
-   "install": "pip install git+https://github.com/Aitherium/awpermit",
+   "install": "pip install awpermit",
    "instead_of_trusting": "that an admitted agent will only do what its owner meant",
    "you_check": "an Ed25519 permit naming the agent, the principal, the door, the actions and the cap",
    "pairs_with": [
@@ -575,7 +616,7 @@
     "awpack",
     "awdiscord",
     "awdesk",
-    "AitherConnect",
+    "awcopilot",
     "awsh",
     "awdk",
     "awrtifact"
@@ -660,7 +701,8 @@
    "pairs_with": [
     "awnix",
     "awshare",
-    "AitherZero"
+    "AitherZero",
+    "awact"
    ],
    "source": "AitherOS/packages/awrecover",
    "merged_into": null
@@ -695,7 +737,7 @@
    "kind": "tool",
    "status": "merged",
    "tagline": "Keep one client in step with a platform — and never confuse \"cannot tell\" with \"fine\".",
-   "install": "ships inside AitherConnect",
+   "install": "ships inside awcopilot",
    "instead_of_trusting": "",
    "you_check": "",
    "pairs_with": [
@@ -707,7 +749,7 @@
     "awm"
    ],
    "source": "awconnect/shared/awsync.js",
-   "merged_into": "AitherConnect"
+   "merged_into": "awcopilot"
   },
   {
    "id": "awrelay",
@@ -797,9 +839,10 @@
    "you_check": "the cited responses behind every answer, with consent and withdrawal per person",
    "pairs_with": [
     "awdiscord",
+    "awdiscourse",
     "awm",
     "awgraph",
-    "AitherConnect",
+    "awcopilot",
     "awdk",
     "awask"
    ],
@@ -816,11 +859,11 @@
    "you_check": "one roster identity, locked across every slide of a loop",
    "pairs_with": [
     "awdk",
-    "AitherConnect",
+    "awcopilot",
     "awkit",
     "awrelay"
    ],
-   "source": null,
+   "source": "",
    "merged_into": null
   },
   {
@@ -945,7 +988,8 @@
     "awsh",
     "awdk",
     "mediaforge",
-    "awrtifact"
+    "awrtifact",
+    "awmusic"
    ],
    "source": "AitherOS/packages/awdeck",
    "merged_into": null
@@ -1021,6 +1065,47 @@
     "awrun"
    ],
    "source": "AitherOS/packages/awscreen",
+   "merged_into": null
+  },
+  {
+   "id": "awxr",
+   "kind": "tool",
+   "status": "public",
+   "tagline": "Spatial AR glasses computer-use engine — OLED-black see-through display mode, native Wayland pointer, $1 Air-Runes, 4-bank Stratagems, head IMU, and stdio MCP.",
+   "install": "pip install awxr",
+   "instead_of_trusting": "a vendor glasses app or screen mirror that leaves your desktop unusable hands-free",
+   "you_check": "live XREAL hardware detection, true #000000 see-through windows, and round-tripped Wayland gestures",
+   "pairs_with": [
+    "awnix",
+    "awmobile",
+    "awvoice",
+    "awvision",
+    "awscreen",
+    "awdk",
+    "awblackbox"
+   ],
+   "source": "AitherOS/packages/awxr",
+   "merged_into": null
+  },
+  {
+   "id": "awblackbox",
+   "kind": "tool",
+   "status": "public",
+   "tagline": "Zero-video perception flight recorder & deterministic shadow-replay self-tuner — bounded RAM rings, zero-regression CI gates, Ed25519 flight receipts, CLI, and stdio MCP (Apache-2.0 open core).",
+   "install": "pip install awblackbox",
+   "instead_of_trusting": "raw webcam footage, hand-tuned slider guesses, or unverified perception updates",
+   "you_check": "bounded zero-pixel telemetry clips, deterministic zero-regression shadow replay, 180-second live canary rollback, and Ed25519-signed flight receipts",
+   "pairs_with": [
+    "awseal",
+    "awshare",
+    "awxr",
+    "awvoice",
+    "awvision",
+    "awscreen",
+    "awpack",
+    "awdk"
+   ],
+   "source": "AitherOS/packages/awblackbox",
    "merged_into": null
   },
   {
@@ -1101,7 +1186,7 @@
    "pairs_with": [
     "awkit",
     "awsprite",
-    "AitherConnect",
+    "awcopilot",
     "awasp"
    ],
    "source": "AitherOS/apps/packages/awbonsai",
@@ -1224,7 +1309,7 @@
    "merged_into": null
   },
   {
-   "id": "AitherConnect",
+   "id": "awcopilot",
    "kind": "tool",
    "status": "public",
    "tagline": "Browser extension — federated AI search, page context, and the Living OS overlay.",
@@ -1381,7 +1466,8 @@
    "instead_of_trusting": "a model because it trained without erroring",
    "you_check": "its prediction against a self-updating lookup, on the rows that are actually novel",
    "pairs_with": [
-    "awm"
+    "awm",
+    "awneuron"
    ],
    "source": "AitherOS/packages/awpredict",
    "merged_into": null
@@ -1736,7 +1822,8 @@
     "awtunnel",
     "awrelay",
     "awdiscord",
-    "awnix"
+    "awnix",
+    "awact"
    ],
    "source": "AitherOS/packages/awlert",
    "merged_into": null
@@ -1764,9 +1851,9 @@
   {
    "id": "awboot",
    "kind": "tool",
-   "status": "unpublished",
+   "status": "public",
    "tagline": "Verifiable PXE, iPXE, UEFI HTTP Boot, and in-place bootc bare-metal provisioning for x86_64 and aarch64 fleets.",
-   "install": "not on PyPI yet (pending publish); builds in-tree",
+   "install": "pip install awboot",
    "instead_of_trusting": "a USB stick and hoping a bare-metal machine boots back onto your network",
    "you_check": "a MAC-bound one-shot iPXE script, SHA-256 verified artifacts, a coexisting ProxyDHCP+TFTP+HTTP boot plane, and a greenboot ack that flips the host back to localboot",
    "pairs_with": [
@@ -1777,6 +1864,33 @@
     "awsettings"
    ],
    "source": "AitherOS/packages/awboot",
+   "merged_into": null
+  },
+  {
+   "id": "awdiscourse",
+   "kind": "tool",
+   "status": "public",
+   "tagline": "Drive any Discourse forum from an agent — read threads, draft cited replies, verify webhooks, enforce FTC safeguards, and deploy with OIDC.",
+   "install": "pip install git+https://github.com/Aitherium/awdiscourse.git",
+   "instead_of_trusting": "an ungated bot holding a global admin API key or ephemeral chat threads that vanish from search",
+   "you_check": "a fail-closed publish gate on every write, HMAC-SHA256 verified Discourse and sign-x-line webhook events, FTC 16 CFR 314.4 revocation and egress receipts, and a clean OIDC + Podman Quadlet deployment",
+   "pairs_with": [
+    "awdk",
+    "awiam",
+    "awmail",
+    "awrelay",
+    "awdiscord",
+    "awcrowd",
+    "awfind",
+    "awbrain",
+    "awdecide",
+    "awnest",
+    "awlert",
+    "awwall",
+    "awseal",
+    "awnix"
+   ],
+   "source": "AitherOS/packages/awdiscourse",
    "merged_into": null
   },
   {
@@ -1796,6 +1910,44 @@
     "awnix"
    ],
    "source": "awcode",
+   "merged_into": null
+  },
+  {
+   "id": "awmusic",
+   "kind": "tool",
+   "status": "public",
+   "tagline": "Sovereign audio deck — compose tracks locally, browse your library, and publish signed shares with zero external dependencies.",
+   "install": "pip install git+https://github.com/Aitherium/awmusic.git",
+   "instead_of_trusting": "a cloud music generator that owns your stems, bills per track, and breaks when offline",
+   "you_check": "local RTX 5090 / ACE Music audio files and verifiable public, signed-link, NDA, or SSO share URLs",
+   "pairs_with": [
+    "awrtifact",
+    "awshare",
+    "awvoice",
+    "awdk",
+    "awdeck"
+   ],
+   "source": "AitherOS/packages/awmusic",
+   "merged_into": null
+  },
+  {
+   "id": "awact",
+   "kind": "tool",
+   "status": "public",
+   "tagline": "Out-of-band GitHub Actions runner substrate for autonomous host watchdogs, cloud LLM triage swarms, and fail-closed remote recovery.",
+   "install": "pip install awact",
+   "instead_of_trusting": "that a wedged host, dead local LLM, or broken tunnel can still page you or recover itself from inside the fault domain",
+   "you_check": "a boot-on-start OS runner service, deterministic wedge/GPU D-state evaluation, an off-box 3-agent cloud triage verdict, and fail-closed cooldown-gated recovery",
+   "pairs_with": [
+    "awlert",
+    "awrecover",
+    "awpatch",
+    "awrise",
+    "awdit",
+    "awdk",
+    "awnix"
+   ],
+   "source": "AitherOS/packages/awact",
    "merged_into": null
   }
  ]

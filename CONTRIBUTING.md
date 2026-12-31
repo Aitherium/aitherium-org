@@ -16,17 +16,21 @@ CSS and one small JavaScript file, with no build step at deploy time.
 
 ## Requirements for an acceptable contribution
 
-- **Shared chrome is generated.** Edit `scripts/gen_pages.py` (or `scripts/bricks.json`
-  for the stack table), run `python scripts/gen_pages.py`, and commit the regenerated
-  HTML with your change. Do not hand-edit the generated header, menubar or footer.
+- **Shared chrome is generated.** Edit `scripts/gen_pages.py` (or sync
+  `scripts/bricks_source.json` and run `python3 scripts/gen_bricks_snapshot.py` for
+  the stack table), then run `python3 scripts/gen_pages.py && python3 scripts/stamp_assets.py`,
+  and commit the regenerated HTML with your change. Do not hand-edit the generated
+  header, banner, menubar or footer.
 - **Works with JavaScript off.** Every page must stay complete without `app.js`.
 - **Colours come from tokens.** Both palettes live in `theme.css`; no colour literal
   belongs anywhere else. `kit/` is vendored verbatim and is never edited.
 - **Every external link answers 200** when you add it.
 - **Every number carries its date and its source.** Re-measure; never edit a figure
   by hand. Nothing on the site may claim what the public record does not show.
-- **Licence.** Contributions are accepted under the repository's
-  [Apache-2.0 licence](LICENSE).
+- **Run validation tests** before opening a PR: `node --test tests/*.test.mjs` and
+  `python3 scripts/stamp_assets.py --check`.
+- **Licence.** Code contributions are accepted under the repository's
+  [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE) (see also [NOTICE.md](NOTICE.md)).
 - Follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Previewing locally
