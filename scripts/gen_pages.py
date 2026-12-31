@@ -19,6 +19,7 @@ Content rules (binding):
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -287,8 +288,8 @@ def head(title: str, desc: str, path: str, *, noindex: bool = False) -> str:
     base_line = '  <base href="/">\n' if path == "404.html" else ""
     robots_line = '  <meta name="robots" content="noindex">\n' if noindex else ""
     canon_line = "" if noindex else f'  <link rel="canonical" href="{url}">\n'
-    ld_line = "" if noindex else f"{_json_ld(path, title, desc)}\n"
-    return f"""<!DOCTYPE html>
+    ld_line = "" if noindex else f"\n{_json_ld(path, title, desc)}"
+    out = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -308,8 +309,8 @@ def head(title: str, desc: str, path: str, *, noindex: bool = False) -> str:
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="{esc(title)}">
   <meta name="twitter:description" content="{esc(desc)}">
-  <meta name="twitter:image" content="{OG_IMAGE}">
-{ld_line}  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+  <meta name="twitter:image" content="{OG_IMAGE}">{ld_line}
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
   <link rel="stylesheet" href="kit/tokens.css">
   <link rel="stylesheet" href="kit/frame.css">
   <link rel="stylesheet" href="theme.css">
@@ -319,6 +320,9 @@ def head(title: str, desc: str, path: str, *, noindex: bool = False) -> str:
 </head>
 <body>
 """
+    if path == "404.html":
+        out = re.sub(r'  <link rel="stylesheet" href="https?://[^"]+">\n', "", out)
+    return out
 
 
 def header(current: str) -> str:

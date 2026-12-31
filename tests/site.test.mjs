@@ -382,6 +382,7 @@ test("All 8 HTML pages pass brand, Nixmas banner, SEO/OG, JSON-LD, a11y, asset s
       const firstRelIdx = html.indexOf('href="brand/');
       assert.ok(baseIdx > 0, '404.html must include <base href="/"> so nested missing paths resolve assets from root');
       assert.ok(baseIdx < firstRelIdx, '<base href="/"> must appear before relative links in 404.html <head>');
+      assert.doesNotMatch(html, /<link[^>]+rel="stylesheet"[^>]+href="https?:\/\//i, "404.html must not load external stylesheets");
     }
 
     // Valid JSON-LD on indexable pages
