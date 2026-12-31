@@ -1,8 +1,9 @@
 /* Aitherium Foundation — aitherium.org
    Progressive enhancement only. Every page is complete with JS off:
    the nav is a list, the periodic-table cells are real links, the detail
-   panel shows the first element by default. This file adds the mobile nav
-   toggle and lets a hovered / focused element cell fill the detail panel. */
+   panel shows the first element by default. This file adds the theme switch,
+   mobile nav toggle, live open-source credits, Discord presence widget,
+   Jan 1 launch banner state machine, and periodic-table detail inspector. */
 (function () {
   'use strict';
 
@@ -22,7 +23,9 @@
     root.setAttribute('data-theme', theme);
     try { window.localStorage.setItem(KEY, theme); } catch (e) { /* private mode: session only */ }
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', getComputedStyle(root).getPropertyValue('--fk-bg').trim());
+    if (meta && window.getComputedStyle) {
+      meta.setAttribute('content', window.getComputedStyle(root).getPropertyValue('--fk-bg').trim());
+    }
   }
   Array.prototype.forEach.call(document.querySelectorAll('[data-theme-toggle]'), function (btn) {
     syncSwitch(btn);
@@ -157,28 +160,128 @@
       .catch(function () { /* keep static fallback */ });
   }
 
-  // ── 25 Days of Nixmas live countdown ─────────────────────────────────
-  var nixmasEls = Array.prototype.slice.call(document.querySelectorAll('[data-nixmas-countdown]'));
-  if (nixmasEls.length) {
-    var NIXMAS_TARGET = Date.UTC(2027, 0, 1, 0, 0, 0);
-    function pad2(n) { return n < 10 ? '0' + n : String(n); }
+  // ── 25 Days of Nixmas -> Jan 1, 2027 LIVE launch banner ──────────────
+  // Canonical launch moment: 2027-01-01T16:00:00Z (aligned with openaw.org/nixmas).
+  // Three deterministic phases so midnight Dec 31 -> Jan 1 and launch hour both
+  // roll over cleanly with zero negative counters and zero stale copy:
+  //   1. countdown  (< 2027-01-01T00:00:00Z)
+  //   2. launch-day (2027-01-01T00:00:00Z .. 2027-01-01T15:59:59Z)
+  //   3. live       (>= 2027-01-01T16:00:00Z) — stops interval cleanly
+  var NIXMAS_DAY_START = Date.UTC(2027, 0, 1, 0, 0, 0);
+  var NIXMAS_TARGET = Date.UTC(2027, 0, 1, 16, 0, 0);
+
+  function pad2(n) {
+    var v = Math.max(0, Math.floor(Number(n) || 0));
+    return v < 10 ? '0' + v : String(v);
+  }
+
+  function computeNixmasState(nowMs, targetMs, dayStartMs) {
+    var now = Number.isFinite(nowMs) ? nowMs : Date.now();
+    var target = Number.isFinite(targetMs) ? targetMs : NIXMAS_TARGET;
+    var dayStart = Number.isFinite(dayStartMs) ? dayStartMs : NIXMAS_DAY_START;
+    var diff = target - now;
+
+    if (diff <= 0) {
+      return {
+        phase: 'live',
+        ariaLabel: 'Jan 1, 2027 launch is live',
+        pill: 'LIVE NOW · JAN 1, 2027',
+        copy: 'HomeOS (Free), openAW & Eusyra Studio are live — run on hardware you own',
+        timer: 'LAUNCHED · LIVE',
+        ctaText: 'Explore Launch →',
+        ctaHref: 'https://www.openaw.org/nixmas',
+        showLiveCta: true
+      };
+    }
+
+    var totalSec = Math.max(0, Math.floor(diff / 1000));
+    var d = Math.floor(totalSec / 86400);
+    var h = Math.floor((totalSec % 86400) / 3600);
+    var m = Math.floor((totalSec % 3600) / 60);
+    var sec = totalSec % 60;
+    var timer = pad2(d) + 'd ' + pad2(h) + 'h ' + pad2(m) + 'm ' + pad2(sec) + 's';
+
+    if (now >= dayStart) {
+      return {
+        phase: 'launch-day',
+        ariaLabel: 'Jan 1, 2027 launch day countdown',
+        pill: 'LAUNCH DAY · JAN 1, 2027',
+        copy: 'HomeOS (Free) + openAW + Eusyra Studio go live today at 16:00 UTC',
+        timer: timer,
+        ctaText: 'Open Calendar →',
+        ctaHref: 'https://www.openaw.org/nixmas',
+        showLiveCta: false
+      };
+    }
+
+    return {
+      phase: 'countdown',
+      ariaLabel: '25 Days of Nixmas launch countdown',
+      pill: '25 DAYS OF NIXMAS',
+      copy: 'HomeOS (Free) + openAW + Eusyra Studio launch Jan 1, 2027',
+      timer: timer,
+      ctaText: 'Open Calendar →',
+      ctaHref: 'https://www.openaw.org/nixmas',
+      showLiveCta: false
+    };
+  }
+
+  function applyNixmasState(banner, state) {
+    if (!banner || !state) return;
+    banner.setAttribute('data-launch-state', state.phase);
+    banner.setAttribute('aria-label', state.ariaLabel);
+    if (banner.classList) {
+      banner.classList.toggle('is-launch-day', state.phase === 'launch-day');
+      banner.classList.toggle('is-live', state.phase === 'live');
+    }
+    var pillText = banner.querySelector('[data-nixmas-pill-text]');
+    if (pillText) pillText.textContent = state.pill;
+    var copyEl = banner.querySelector('[data-nixmas-copy]');
+    if (copyEl) copyEl.textContent = state.copy;
+    var timerEl = banner.querySelector('[data-nixmas-countdown]');
+    if (timerEl) timerEl.textContent = state.timer;
+    var ctaEl = banner.querySelector('[data-nixmas-cta]');
+    if (ctaEl) {
+      ctaEl.textContent = state.ctaText;
+      if (state.ctaHref) ctaEl.setAttribute('href', state.ctaHref);
+    }
+    var liveCta = banner.querySelector('[data-nixmas-live-cta]');
+    if (liveCta) liveCta.hidden = !state.showLiveCta;
+  }
+
+  window.__aitheriumNixmas = {
+    NIXMAS_DAY_START: NIXMAS_DAY_START,
+    NIXMAS_TARGET: NIXMAS_TARGET,
+    computeNixmasState: computeNixmasState,
+    applyNixmasState: applyNixmasState
+  };
+
+  var nixmasBanners = Array.prototype.slice.call(document.querySelectorAll('.nixmas-banner'));
+  if (nixmasBanners.length) {
+    var nixmasInterval = null;
     function tickNixmas() {
-      var diff = NIXMAS_TARGET - Date.now();
-      var text;
-      if (diff <= 0) {
-        text = 'LIVE NOW · JAN 1';
-      } else {
-        var s = Math.floor(diff / 1000);
-        var d = Math.floor(s / 86400);
-        var h = Math.floor((s % 86400) / 3600);
-        var m = Math.floor((s % 3600) / 60);
-        var sec = s % 60;
-        text = pad2(d) + 'd ' + pad2(h) + 'h ' + pad2(m) + 'm ' + pad2(sec) + 's';
+      var nowMs = Date.now();
+      var allLive = true;
+      nixmasBanners.forEach(function (banner) {
+        var attr = banner.getAttribute('data-launch-at');
+        var parsed = attr ? Date.parse(attr) : NaN;
+        var targetMs = Number.isFinite(parsed) ? parsed : NIXMAS_TARGET;
+        var st = computeNixmasState(nowMs, targetMs, NIXMAS_DAY_START);
+        applyNixmasState(banner, st);
+        if (st.phase !== 'live') allLive = false;
+      });
+      if (allLive && nixmasInterval !== null) {
+        window.clearInterval(nixmasInterval);
+        nixmasInterval = null;
       }
-      nixmasEls.forEach(function (el) { el.textContent = text; });
     }
     tickNixmas();
-    window.setInterval(tickNixmas, 1000);
+    var initialNotLive = nixmasBanners.some(function (b) {
+      return b.getAttribute('data-launch-state') !== 'live';
+    });
+    if (initialNotLive) {
+      nixmasInterval = window.setInterval(tickNixmas, 1000);
+    }
   }
 
   // ── the periodic table ───────────────────────────────────────────────
@@ -196,25 +299,36 @@
 
   // "pip install x" is a command; "see the repo" is a sentence. Only the first gets a prompt.
   function isCommand(s) {
-    return /^(pip|pipx|uv|npm|npx|git|podman|docker|curl|bash|sh|python|adk|awnode)\b/.test(String(s || '').trim());
+    return /^(pip|pipx|uv|npm|npx|git|podman|docker|curl|bash|sh|python|adk|awnode|awsh|aither|brew|irm)\b/.test(String(s || '').trim());
   }
 
   function render(cell) {
     var d = cell.dataset;
     cells.forEach(function (c) { c.classList.toggle('on', c === cell); });
+    var linksHtml = '';
+    if (d.repo) {
+      linksHtml += '<a href="' + esc(d.repo) + '" rel="noopener">source ↗</a>';
+    }
+    if (d.docs) {
+      linksHtml += '<a href="' + esc(d.docs) + '" rel="noopener">docs ↗</a>';
+    }
+    if (!d.repo && !d.docs) {
+      linksHtml += '<a href="https://oss.aitherium.org/" rel="noopener">oss catalog ↗</a>';
+    }
+    var statusBadge = d.status && d.status !== 'public'
+      ? '<span class="kd pt-status">' + esc(d.status) + '</span>'
+      : '';
     var left =
       '<div>' +
         '<div class="hd"><span class="sy">' + esc(d.sy) + '</span>' +
         '<span class="nm">' + esc(d.id) + '</span>' +
-        '<span class="kd">' + esc(d.kind) + '</span></div>' +
+        '<span class="kd">' + esc(d.kind) + '</span>' +
+        statusBadge + '</div>' +
         '<p class="tx">' + esc(d.tagline) + '</p>' +
         (d.install ? (isCommand(d.install)
           ? '<div class="term"><span class="p">$ </span>' + esc(d.install) + '</div>'
           : '<div class="how">' + esc(d.install) + '</div>') : '') +
-        '<div class="links">' +
-          '<a href="' + esc(d.repo) + '" rel="noopener">source ↗</a>' +
-          (d.docs ? '<a href="' + esc(d.docs) + '" rel="noopener">docs ↗</a>' : '') +
-        '</div>' +
+        '<div class="links">' + linksHtml + '</div>' +
       '</div>';
     var right =
       '<div>' +
@@ -232,7 +346,14 @@
     });
     cell.addEventListener('focus', function () { render(cell); });
     cell.addEventListener('click', function (e) {
-      // first tap on touch shows the detail; a second tap follows the link
+      // Non-public cells point at #pt-detail: inspect in-place and focus the detail box.
+      if (cell.getAttribute('href') === '#pt-detail') {
+        e.preventDefault();
+        render(cell);
+        if (detail.scrollIntoView) detail.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        return;
+      }
+      // First tap on touch shows the detail; a second tap follows the external link.
       if (window.matchMedia && window.matchMedia('(hover: none)').matches && !cell.classList.contains('on')) {
         e.preventDefault();
         render(cell);

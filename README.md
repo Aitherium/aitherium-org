@@ -10,45 +10,49 @@ periodic table, and links to the record instead of asserting credibility in pros
 
 | Page | Purpose |
 |---|---|
-| `index.html` | The thesis in six sections: no hyperscale, the stack, doctrine, the operator, receipts, start |
-| `about.html` | The thesis, long form |
+| `index.html` | The Jan 1 launch front door & thesis: AitherOS/HomeOS, openAW, Eusyra Studio, no hyperscale, Two Frontiers (§02c), 107-brick periodic table, doctrine, receipts, start |
+| `start.html` | Guided phone-first and local build path in eight concrete steps |
+| `about.html` | The thesis, long form (plus live "Built on open source" credits) |
 | `programs.html` | The four programs: the stack, weights & the commons, the operator doctrine, the commons infrastructure |
-| `transparency.html` | The record: what is inspectable, the licence map as it actually is, deployed versus specified |
-| `get-involved.html` | Run a brain, run a node, contribute, the rooms, support |
+| `transparency.html` | The record: what is inspectable, the licence map as it actually is, deployed versus specified, sealed money record |
+| `get-involved.html` | Run a brain, run a node, contribute, openAW & the rooms, support |
 | `news.html` | Points to blog.aitherium.com (one record, not two) plus selected posts |
+| `404.html` | Family-kit styled fallback page |
 
 ## Design
 
-Tokens come from the brand's content design system (`.ELEMENT/DESIGN.md` in the
-platform monorepo): the void `#000103`, one cyan `#2AD7D7`, forge orange `#FF8950`
-used once per page, Inter at thin display weights, JetBrains Mono for anything
-measured.
+Tokens come from the Aitherium design system: Sky Blue accent (`#0369A1` light, `#38BDF8`
+dark), Forge Orange (`#F97316` with `#07080B` ink) reserved for primary launch CTAs, Inter
+at thin display weights, and JetBrains Mono for anything measured.
 
 **Appearance.** Light is the default; dark is the visitor's explicit choice from the
 menubar switch (kept in `localStorage`, applied by an inline `<head>` script before first
 paint). `prefers-color-scheme` is deliberately not followed. Both palettes live in
 `theme.css` with identical token names; `kit/` stays vendored verbatim and is overridden
-there, never edited. No colour literal belongs anywhere else. The periodic-table motif is the brand's own — Aitherium is element 0, "Ai",
-The Element of Creation. No glass, no gradient text, no feature grids.
+there, never edited. The periodic-table motif is the brand's own — Aitherium is element 0,
+"Ai", The Element of Creation. No glass, no gradient text, no feature grids.
 
 ## Stack
 
-Plain HTML + CSS + one small JS file (mobile nav, the periodic table's detail
-panel, and the "Built on open source" credits on `about.html`, fetched live from
-`https://aitherium.com/ecosystem.json` `built_on` and left hidden if that fetch fails). Every page is complete with JavaScript off. **There is no build step at deploy
-time.** `scripts/gen_pages.py` exists so the shared chrome cannot drift across six
-files and so the brick table is rendered from a dated snapshot of the ecosystem
-registry (`scripts/bricks.json`) rather than typed by hand; run it, commit the output.
+Plain HTML + CSS + one small JS file (theme switch, mobile nav, the Jan 1 launch banner
+state machine, Discord Collective live widget, the periodic table's detail panel, and the
+"Built on open source" credits on `about.html`, fetched live from
+`https://aitherium.com/ecosystem.json` `built_on` and left hidden if that fetch fails).
+Every page is complete with JavaScript off. **There is no build step at deploy time.**
+`scripts/gen_pages.py` is the single source of truth for all pages and `sitemap.xml`, and
+renders the periodic table from the canonical registry snapshot (`scripts/bricks.json`):
+
+```bash
+python3 scripts/gen_bricks_snapshot.py
+python3 scripts/gen_pages.py
+python3 scripts/stamp_assets.py
+node --test tests/*.test.mjs
+```
 
 ## Deploy
 
-```
-scripts/publish.sh "message"
-```
-
-Syncs `main`'s tree onto `gh-pages`; GitHub's own builder publishes it at
-`aitherium.org` (custom domain via `CNAME`, DNS from the monorepo's
-`pages-cnames.yaml` lane). No Actions workflow, no runner dependency.
+Production `aitherium.org` is served by Cloudflare Workers Static Assets
+(`AitherOS/cloudflare/aitherium-org/`) and mirrored here for GitHub Pages (`scripts/publish.sh`).
 
 ## Content rules
 

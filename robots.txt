@@ -1,0 +1,22 @@
+# aitherium.org — Aitherium Foundation
+# Machine-readable crawler policy consistent with LICENSE (MITNC-1.0 Section 2).
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: Claude-Web
+Disallow: /
+
+User-agent: Claude-SearchBot
+Disallow: /
+
+User-agent: Claude-User
+Disallow: /
+
+User-agent: anthropic-ai
+Disallow: /
+
+User-agent: *
+Allow: /
+
+Sitemap: https://aitherium.org/sitemap.xml

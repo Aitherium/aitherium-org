@@ -37,6 +37,7 @@ def main() -> int:
             "id": b["id"],
             "kind": b.get("kind") or "tool",
             "status": b.get("status"),
+            "merged_into": b.get("merged_into") or None,
             "install": b.get("install") or "",
             "tagline": b.get("tagline") or "",
             "instead_of_trusting": b.get("instead_of_trusting") or "",
@@ -54,7 +55,7 @@ def main() -> int:
         "count": len(bricks),
         "bricks": bricks,
     }
-    OUT.write_text(json.dumps(payload, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    OUT.write_text(json.dumps(payload, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     print(f"wrote {OUT} ({len(bricks)} bricks)")
     return 0
 
